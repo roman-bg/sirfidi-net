@@ -1,4 +1,4 @@
-package en.syrphid.atlas;
+package bg.syrphid.atlas;
 
 import android.app.Activity;
 import android.os.Bundle;
