@@ -1,5 +1,5 @@
 
-name: Build English Atlas Release APK
+name: Build Android APK
 
 on:
   push:
@@ -28,22 +28,16 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Restore signing key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      - name: Build debug APK
+        run: gradle assembleDebug
+
+      - name: Rename APK
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > app/atlas-release.jks
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/app-syrphide.apk
 
-      - name: Build signed release APK
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleRelease
-
-      - name: Upload signed APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: atlas-of-hoverflies-release
-          path: app/build/outputs/apk/release/app-release.apk
+          name: atlas-of-hoverflies
+          path: app/build/outputs/apk/debug/app-syrphide.apk
           if-no-files-found: error
