@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'bg.syrphid.atlas'
+    namespace 'en.syrphid.atlas'
     compileSdk 35
 
     defaultConfig {
