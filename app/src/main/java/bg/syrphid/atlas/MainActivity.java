@@ -1,8 +1,9 @@
-
 package bg.syrphid.atlas;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
@@ -17,6 +18,12 @@ import en.syrphid.atlas.R;
 public class MainActivity extends Activity {
 
     private WebView webView;
+    private ImageView splashImage;
+
+    private boolean pageLoaded = false;
+    private boolean minimumTimePassed = false;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,17 +50,19 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(true);
 
         // Splash Screen изображение
-        ImageView splashImage = new ImageView(this);
+        splashImage = new ImageView(this);
         splashImage.setImageResource(R.drawable.splash_screen);
         splashImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
         splashImage.setBackgroundColor(0xFFEBF6C6);
 
-        // Скриване на Splash Screen след зареждане
+        // Скриване само след зареждане и минимум 3 секунди
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                splashImage.setVisibility(View.GONE);
+
+                pageLoaded = true;
+                hideSplashIfReady();
             }
         });
 
@@ -79,7 +88,19 @@ public class MainActivity extends Activity {
 
         setContentView(layout);
 
+        // Минимално време за показване на Splash Screen
+        handler.postDelayed(() -> {
+            minimumTimePassed = true;
+            hideSplashIfReady();
+        }, 3000);
+
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void hideSplashIfReady() {
+        if (pageLoaded && minimumTimePassed && splashImage != null) {
+            splashImage.setVisibility(View.GONE);
+        }
     }
 
     @Override
@@ -93,10 +114,13 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+
         if (webView != null) {
             webView.destroy();
             webView = null;
         }
+
         super.onDestroy();
     }
 }
