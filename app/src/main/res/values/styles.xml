@@ -1,0 +1,30 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Основна тема на приложението -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#EBF6C6</item>
+        <item name="android:navigationBarColor">#EBF6C6</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">#EBF6C6</item>
+    </style>
+
+    <!-- Начална тема -->
+    <style name="AppTheme.Starting" parent="Theme.SplashScreen">
+
+        <item name="windowSplashScreenBackground">#EBF6C6</item>
+
+        <item name="windowSplashScreenAnimatedIcon">
+            @drawable/splash_screen
+        </item>
+
+        <item name="postSplashScreenTheme">
+            @style/AppTheme
+        </item>
+
+    </style>
+
+</resources>
