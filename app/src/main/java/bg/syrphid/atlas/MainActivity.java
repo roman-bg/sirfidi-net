@@ -12,6 +12,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import en.syrphid.atlas.R;
+
 public class MainActivity extends Activity {
 
     private WebView webView;
@@ -25,10 +27,9 @@ public class MainActivity extends Activity {
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
         );
 
-        // Основен контейнер
         FrameLayout layout = new FrameLayout(this);
 
-        // WebView
+        // WebView — оригиналните настройки са запазени
         webView = new WebView(this);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
@@ -47,7 +48,7 @@ public class MainActivity extends Activity {
         splashImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
         splashImage.setBackgroundColor(0xFFEBF6C6);
 
-        // Скриване на Splash Screen след зареждане на страницата
+        // Скриване на Splash Screen след зареждане
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
@@ -58,7 +59,7 @@ public class MainActivity extends Activity {
 
         webView.setWebChromeClient(new WebChromeClient());
 
-        // Добавяне на WebView
+        // WebView на заден план
         layout.addView(
             webView,
             new FrameLayout.LayoutParams(
@@ -67,7 +68,7 @@ public class MainActivity extends Activity {
             )
         );
 
-        // Splash Screen остава най-отгоре
+        // Splash Screen върху WebView
         layout.addView(
             splashImage,
             new FrameLayout.LayoutParams(
@@ -78,7 +79,6 @@ public class MainActivity extends Activity {
 
         setContentView(layout);
 
-        // Зареждане на приложението
         webView.loadUrl("file:///android_asset/index.html");
     }
 
@@ -97,7 +97,6 @@ public class MainActivity extends Activity {
             webView.destroy();
             webView = null;
         }
-
         super.onDestroy();
     }
 }
