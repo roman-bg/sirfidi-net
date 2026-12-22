@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
         // Splash Screen изображение
         splashImage = new ImageView(this);
         splashImage.setImageResource(R.drawable.splash_screen);
-        splashImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        splashImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
         splashImage.setBackgroundColor(0xFFEBF6C6);
 
         // Скриване само след зареждане и минимум 3 секунди
