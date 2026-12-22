@@ -13,6 +13,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import java.util.Locale;
+
 import en.syrphid.atlas.R;
 
 public class MainActivity extends Activity {
@@ -55,7 +57,7 @@ public class MainActivity extends Activity {
         splashImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
         splashImage.setBackgroundColor(0xFFEBF6C6);
 
-        // Скриване само след зареждане и минимум 3 секунди
+        // Скриване след зареждане и минимум 3 секунди
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
@@ -94,7 +96,17 @@ public class MainActivity extends Activity {
             hideSplashIfReady();
         }, 3000);
 
-        webView.loadUrl("file:///android_asset/index.html");
+        // Автоматичен избор на език според телефона
+        String language = Locale.getDefault().getLanguage();
+
+        String indexFile;
+        if ("bg".equals(language)) {
+            indexFile = "index_bg.html";
+        } else {
+            indexFile = "index_en.html";
+        }
+
+        webView.loadUrl("file:///android_asset/" + indexFile);
     }
 
     private void hideSplashIfReady() {
