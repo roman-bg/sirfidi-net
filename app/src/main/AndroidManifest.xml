@@ -5,7 +5,7 @@
         android:label="Atlas of Hoverflies"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:theme="@style/AppTheme.Starting"
         android:usesCleartextTraffic="false"
         android:supportsRtl="true">
         <activity
