@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace 'en.syrphid.atlas'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'en.syrphid.atlas'
         minSdk 23
-        targetSdk 35
+        targetSdk 36
         versionCode 3
         versionName '1.2'
     }
