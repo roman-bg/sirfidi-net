@@ -27,10 +27,36 @@
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
 
+  .topbar {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 20px 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .lang-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .12s ease, color .12s ease;
+  }
+  .lang-btn:hover { background: #234536; color: var(--text); }
+  .lang-btn.active {
+    background: var(--accent);
+    color: #1a1408;
+    border-color: var(--accent);
+  }
+
   .hero {
     max-width: 1100px;
     margin: 0 auto;
-    padding: 24px 20px 0;
+    padding: 16px 20px 0;
   }
   .hero img {
     width: 100%;
@@ -140,112 +166,227 @@
 </head>
 <body>
 
+<div class="topbar">
+  <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+  <button class="lang-btn" id="btn-bg" onclick="setLang('bg')">BG</button>
+</div>
+
 <div class="hero">
   <img src="baner.png" alt="Atlas of Hoverflies — 88 Genera, Offline Field Guide">
 </div>
 
 <div class="container">
 
-  <h1>Atlas of Hoverflies</h1>
-  <p class="subtitle">
+  <h1 data-i18n="title">Atlas of Hoverflies</h1>
+  <p class="subtitle" data-i18n="subtitle">
     An illustrated educational atlas of hoverfly genera (Diptera: Syrphidae) for Android —
     88 genera, detailed morphological descriptions, fully offline.
   </p>
 
   <div class="cta-row">
-    <a class="btn primary" href="https://github.com/roman-bg/sirfidi-net/releases/latest">
+    <a class="btn primary" href="https://github.com/roman-bg/sirfidi-net/releases/latest" data-i18n="download">
       ⬇ Download APK (v1.2)
     </a>
-    <a class="btn" href="https://github.com/roman-bg/sirfidi-net">
+    <a class="btn" href="https://github.com/roman-bg/sirfidi-net" data-i18n="source">
       View source on GitHub
     </a>
-    <a class="btn" href="PRIVACY.md">
+    <a class="btn" href="PRIVACY.md" data-i18n="privacy">
       Privacy policy
     </a>
   </div>
 
-  <h2>Features</h2>
+  <h2 data-i18n="features_h">Features</h2>
   <div class="features">
     <div class="feature">
-      <strong>88 embedded images</strong>
-      <span>High-quality photographs of hoverfly genera, stored inside the app.</span>
+      <strong data-i18n="f1_t">88 embedded images</strong>
+      <span data-i18n="f1_d">High-quality photographs of hoverfly genera, stored inside the app.</span>
     </div>
     <div class="feature">
-      <strong>88 genus entries</strong>
-      <span>Detailed morphological descriptions for each genus.</span>
+      <strong data-i18n="f2_t">88 genus entries</strong>
+      <span data-i18n="f2_d">Detailed morphological descriptions for each genus.</span>
     </div>
     <div class="feature">
-      <strong>Offline access</strong>
-      <span>No internet connection required — ideal for field use.</span>
+      <strong data-i18n="f3_t">Offline access</strong>
+      <span data-i18n="f3_d">No internet connection required — ideal for field use.</span>
     </div>
     <div class="feature">
-      <strong>Bilingual interface</strong>
-      <span>English and Bulgarian, selected automatically from your device language.</span>
+      <strong data-i18n="f4_t">Bilingual interface</strong>
+      <span data-i18n="f4_d">English and Bulgarian, selected automatically from your device language.</span>
     </div>
     <div class="feature">
-      <strong>Full-screen splash</strong>
-      <span>Clean, distraction-free presentation (new in v1.2).</span>
+      <strong data-i18n="f5_t">Full-screen splash</strong>
+      <span data-i18n="f5_d">Clean, distraction-free presentation (new in v1.2).</span>
     </div>
     <div class="feature">
-      <strong>Open source</strong>
-      <span>Source code and build workflow available on GitHub.</span>
+      <strong data-i18n="f6_t">Open source</strong>
+      <span data-i18n="f6_d">Source code and build workflow available on GitHub.</span>
     </div>
   </div>
 
-  <h2>Multilingual interface</h2>
-  <p>
-    The app ships with two complete interface languages: <strong>English</strong> and
-    <strong>Bulgarian</strong>. On first launch it automatically selects the language that
-    matches your device's system language. You can switch between English and Bulgarian
-    at any time from the app's settings.
+  <h2 data-i18n="lang_h">Multilingual interface</h2>
+  <p data-i18n="lang_p">
+    The app ships with two complete interface languages: English and Bulgarian. On first launch
+    it automatically selects the language that matches your device's system language. You can
+    switch between English and Bulgarian at any time from the app's settings.
   </p>
 
-  <h2>Installation</h2>
+  <h2 data-i18n="install_h">Installation</h2>
 
-  <h3>Option 1 — Direct APK download</h3>
+  <h3 data-i18n="opt1_h">Option 1 — Direct APK download</h3>
   <ol class="steps">
-    <li>Open the <a href="https://github.com/roman-bg/sirfidi-net/releases/latest">latest release</a>.</li>
-    <li>Download the <code>.apk</code> file.</li>
-    <li>On your device, allow installation from unknown sources and install the APK.</li>
+    <li data-i18n="opt1_1">Open the latest release.</li>
+    <li data-i18n="opt1_2">Download the .apk file.</li>
+    <li data-i18n="opt1_3">On your device, allow installation from unknown sources and install the APK.</li>
   </ol>
 
-  <h3>Option 2 — Automatic updates with Obtainium (recommended)</h3>
+  <h3 data-i18n="opt2_h">Option 2 — Automatic updates with Obtainium (recommended)</h3>
   <ol class="steps">
-    <li>Install <a href="https://github.com/ImranR98/Obtainium">Obtainium</a> (from its GitHub Releases or F-Droid).</li>
-    <li>Open Obtainium → <strong>Add App</strong>.</li>
-    <li>Enter the repository URL:</li>
+    <li data-i18n="opt2_1">Install Obtainium (from its GitHub Releases or F-Droid).</li>
+    <li data-i18n="opt2_2">Open Obtainium → Add App.</li>
+    <li data-i18n="opt2_3">Enter the repository URL:</li>
   </ol>
   <pre><code>https://github.com/roman-bg/sirfidi-net</code></pre>
   <ol class="steps" start="4">
-    <li>Tap <strong>Add</strong> — Obtainium will find the latest release and offer to install it.</li>
+    <li data-i18n="opt2_4">Tap Add — Obtainium will find the latest release and offer to install it.</li>
   </ol>
 
-  <div class="note">
+  <div class="note" data-i18n="note">
     Future updates are detected automatically. The APK signature must match the originally
     installed one for an update to install.
   </div>
 
-  <h2>Requirements</h2>
+  <h2 data-i18n="req_h">Requirements</h2>
   <ul>
-    <li>Android <em>(посочете минималната версия от build.gradle → minSdk)</em></li>
-    <li>Permission to install from unknown sources (first installation only)</li>
+    <li data-i18n="req_1">Android (minimum version: see build.gradle → minSdk)</li>
+    <li data-i18n="req_2">Permission to install from unknown sources (first installation only)</li>
   </ul>
 
-  <h2>Versions</h2>
+  <h2 data-i18n="ver_h">Versions</h2>
   <ul>
-    <li><strong>1.2</strong> — Updated release: 88 images, 88 entries, detailed morphological descriptions, offline access, bilingual interface (EN/BG), automatic language selection, full-screen splash screen.</li>
-    <li><strong>1.0</strong> — First public release: 88 images, 88 entries, detailed morphological descriptions, offline access, English interface.</li>
+    <li data-i18n="ver_1">1.2 — Updated release: 88 images, 88 entries, detailed morphological descriptions, offline access, bilingual interface (EN/BG), automatic language selection, full-screen splash screen.</li>
+    <li data-i18n="ver_2">1.0 — First public release: 88 images, 88 entries, detailed morphological descriptions, offline access, English interface.</li>
   </ul>
 
 </div>
 
 <footer>
   <p>
-    Atlas of Hoverflies · <a href="https://github.com/roman-bg/sirfidi-net">Source code</a> ·
-    <a href="PRIVACY.md">Privacy policy</a> ·
-    <a href="https://github.com/roman-bg/sirfidi-net/releases">All releases</a>
+    <span data-i18n="footer">Atlas of Hoverflies</span> ·
+    <a href="https://github.com/roman-bg/sirfidi-net" data-i18n="footer_src">Source code</a> ·
+    <a href="PRIVACY.md" data-i18n="footer_priv">Privacy policy</a> ·
+    <a href="https://github.com/roman-bg/sirfidi-net/releases" data-i18n="footer_rel">All releases</a>
   </p>
 </footer>
+
+<script>
+const I18N = {
+  en: {
+    title: "Atlas of Hoverflies",
+    subtitle: "An illustrated educational atlas of hoverfly genera (Diptera: Syrphidae) for Android — 88 genera, detailed morphological descriptions, fully offline.",
+    download: "⬇ Download APK (v1.2)",
+    source: "View source on GitHub",
+    privacy: "Privacy policy",
+    features_h: "Features",
+    f1_t: "88 embedded images",
+    f1_d: "High-quality photographs of hoverfly genera, stored inside the app.",
+    f2_t: "88 genus entries",
+    f2_d: "Detailed morphological descriptions for each genus.",
+    f3_t: "Offline access",
+    f3_d: "No internet connection required — ideal for field use.",
+    f4_t: "Bilingual interface",
+    f4_d: "English and Bulgarian, selected automatically from your device language.",
+    f5_t: "Full-screen splash",
+    f5_d: "Clean, distraction-free presentation (new in v1.2).",
+    f6_t: "Open source",
+    f6_d: "Source code and build workflow available on GitHub.",
+    lang_h: "Multilingual interface",
+    lang_p: "The app ships with two complete interface languages: English and Bulgarian. On first launch it automatically selects the language that matches your device's system language. You can switch between English and Bulgarian at any time from the app's settings.",
+    install_h: "Installation",
+    opt1_h: "Option 1 — Direct APK download",
+    opt1_1: "Open the latest release.",
+    opt1_2: "Download the .apk file.",
+    opt1_3: "On your device, allow installation from unknown sources and install the APK.",
+    opt2_h: "Option 2 — Automatic updates with Obtainium (recommended)",
+    opt2_1: "Install Obtainium (from its GitHub Releases or F-Droid).",
+    opt2_2: "Open Obtainium → Add App.",
+    opt2_3: "Enter the repository URL:",
+    opt2_4: "Tap Add — Obtainium will find the latest release and offer to install it.",
+    note: "Future updates are detected automatically. The APK signature must match the originally installed one for an update to install.",
+    req_h: "Requirements",
+    req_1: "Android (minimum version: see build.gradle → minSdk)",
+    req_2: "Permission to install from unknown sources (first installation only)",
+    ver_h: "Versions",
+    ver_1: "1.2 — Updated release: 88 images, 88 entries, detailed morphological descriptions, offline access, bilingual interface (EN/BG), automatic language selection, full-screen splash screen.",
+    ver_2: "1.0 — First public release: 88 images, 88 entries, detailed morphological descriptions, offline access, English interface.",
+    footer: "Atlas of Hoverflies",
+    footer_src: "Source code",
+    footer_priv: "Privacy policy",
+    footer_rel: "All releases"
+  },
+  bg: {
+    title: "Атлас на цветните мухи",
+    subtitle: "Илюстрован образователен атлас на родовете цветни мухи (Diptera: Syrphidae) за Android — 88 рода, подробни морфологични описания, напълно офлайн.",
+    download: "⬇ Изтегли APK (v1.2)",
+    source: "Изходен код в GitHub",
+    privacy: "Политика за поверителност",
+    features_h: "Функции",
+    f1_t: "88 вградени изображения",
+    f1_d: "Висококачествени снимки на родове цветни мухи, съхранени в приложението.",
+    f2_t: "88 описания на родове",
+    f2_d: "Подробни морфологични описания за всеки род.",
+    f3_t: "Офлайн достъп",
+    f3_d: "Не изисква интернет връзка — идеално за полеви условия.",
+    f4_t: "Двуезичен интерфейс",
+    f4_d: "Английски и български, избират се автоматично според езика на устройството.",
+    f5_t: "Full-screen splash",
+    f5_d: "Чисто, ненатоварващо представяне (ново във v1.2).",
+    f6_t: "Отворен код",
+    f6_d: "Изходният код и workflow за компилация са достъпни в GitHub.",
+    lang_h: "Многоезичен интерфейс",
+    lang_p: "Приложението идва с два напълно завършени интерфейсни езика: английски и български. При първо стартиране автоматично избира езика, съответстващ на системния език на устройството. Можете да превключвате между английски и български по всяко време от настройките на приложението.",
+    install_h: "Инсталиране",
+    opt1_h: "Вариант 1 — Директно изтегляне на APK",
+    opt1_1: "Отворете последното издание.",
+    opt1_2: "Изтеглете .apk файла.",
+    opt1_3: "На устройството разрешете инсталиране от неизвестни източници и инсталирайте APK.",
+    opt2_h: "Вариант 2 — Автоматични актуализации с Obtainium (препоръчано)",
+    opt2_1: "Инсталирайте Obtainium (от неговите GitHub Releases или F-Droid).",
+    opt2_2: "Отворете Obtainium → Add App.",
+    opt2_3: "Въведете URL адреса на хранилището:",
+    opt2_4: "Натиснете Add — Obtainium ще намери последното издание и ще предложи инсталиране.",
+    note: "Бъдещите актуализации се засичат автоматично. Подписът на APK файла трябва да съвпада с първоначално инсталирания, за да се инсталира актуализацията.",
+    req_h: "Изисквания",
+    req_1: "Android (минимална версия: вижте build.gradle → minSdk)",
+    req_2: "Разрешение за инсталиране от неизвестни източници (само при първа инсталация)",
+    ver_h: "Версии",
+    ver_1: "1.2 — Актуализирано издание: 88 изображения, 88 записа, подробни морфологични описания, офлайн достъп, двуезичен интерфейс (EN/BG), автоматичен избор на език, full-screen splash screen.",
+    ver_2: "1.0 — Първо публично издание: 88 изображения, 88 записа, подробни морфологични описания, офлайн достъп, английски интерфейс.",
+    footer: "Атлас на цветните мухи",
+    footer_src: "Изходен код",
+    footer_priv: "Политика за поверителност",
+    footer_rel: "Всички издания"
+  }
+};
+
+function setLang(lang) {
+  if (!I18N[lang]) lang = 'en';
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (I18N[lang][key]) el.textContent = I18N[lang][key];
+  });
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-bg').classList.toggle('active', lang === 'bg');
+  try { localStorage.setItem('lang', lang); } catch (e) {}
+}
+
+(function init() {
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  const browser = (navigator.language || 'en').toLowerCase().startsWith('bg') ? 'bg' : 'en';
+  setLang(saved || browser);
+})();
+</script>
 
 </body>
 </html>
