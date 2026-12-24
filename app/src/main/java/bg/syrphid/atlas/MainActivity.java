@@ -96,17 +96,9 @@ public class MainActivity extends Activity {
             hideSplashIfReady();
         }, 3000);
 
-        // Автоматичен избор на език според телефона
+        // Езикът на телефона се подава на index.html след "#"
         String language = Locale.getDefault().getLanguage();
-
-        String indexFile;
-        if ("bg".equals(language)) {
-            indexFile = "index_bg.html";
-        } else {
-            indexFile = "index_en.html";
-        }
-
-        webView.loadUrl("file:///android_asset/" + indexFile);
+        webView.loadUrl("file:///android_asset/index.html#" + language);
     }
 
     private void hideSplashIfReady() {
