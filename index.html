@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas of Hoverflies — Offline Field Guide</title>
+<meta name="description" content="An illustrated educational atlas of hoverfly genera (Diptera: Syrphidae). 88 genera, 88 images, offline access, bilingual interface.">
+<style>
+  :root {
+    --bg: #0f1f18;
+    --bg-soft: #162a21;
+    --card: #1b3328;
+    --text: #e8f0ea;
+    --muted: #a8bdb0;
+    --accent: #e8a33d;
+    --accent-2: #6fbf73;
+    --border: #2a4a3a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .hero {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 20px 0;
+  }
+  .hero img {
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    display: block;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    margin: 28px 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin: 0 0 28px;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px 0 40px;
+  }
+  .btn {
+    display: inline-block;
+    padding: 13px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    transition: transform .12s ease, background .12s ease;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); background: #234536; }
+  .btn.primary {
+    background: var(--accent);
+    color: #1a1408;
+    border-color: var(--accent);
+  }
+  .btn.primary:hover { background: #f2b455; }
+
+  h2 {
+    font-size: 1.35rem;
+    margin: 44px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .feature {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .feature strong { display: block; margin-bottom: 4px; }
+  .feature span { color: var(--muted); font-size: .94rem; }
+
+  ol.steps { padding-left: 22px; }
+  ol.steps li { margin-bottom: 10px; }
+
+  pre {
+    background: #0a1711;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: .92rem;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  .note {
+    background: var(--bg-soft);
+    border-left: 3px solid var(--accent-2);
+    padding: 14px 18px;
+    border-radius: 0 10px 10px 0;
+    color: var(--muted);
+    margin: 20px 0;
+    font-size: .95rem;
+  }
+
+  footer {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+    color: var(--muted);
+    font-size: .9rem;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <img src="baner.png" alt="Atlas of Hoverflies — 88 Genera, Offline Field Guide">
+</div>
+
+<div class="container">
+
+  <h1>Atlas of Hoverflies</h1>
+  <p class="subtitle">
+    An illustrated educational atlas of hoverfly genera (Diptera: Syrphidae) for Android —
+    88 genera, detailed morphological descriptions, fully offline.
+  </p>
+
+  <div class="cta-row">
+    <a class="btn primary" href="https://github.com/roman-bg/sirfidi-net/releases/latest">
+      ⬇ Download APK (v1.2)
+    </a>
+    <a class="btn" href="https://github.com/roman-bg/sirfidi-net">
+      View source on GitHub
+    </a>
+    <a class="btn" href="PRIVACY.md">
+      Privacy policy
+    </a>
+  </div>
+
+  <h2>Features</h2>
+  <div class="features">
+    <div class="feature">
+      <strong>88 embedded images</strong>
+      <span>High-quality photographs of hoverfly genera, stored inside the app.</span>
+    </div>
+    <div class="feature">
+      <strong>88 genus entries</strong>
+      <span>Detailed morphological descriptions for each genus.</span>
+    </div>
+    <div class="feature">
+      <strong>Offline access</strong>
+      <span>No internet connection required — ideal for field use.</span>
+    </div>
+    <div class="feature">
+      <strong>Bilingual interface</strong>
+      <span>English and Bulgarian, selected automatically from your device language.</span>
+    </div>
+    <div class="feature">
+      <strong>Full-screen splash</strong>
+      <span>Clean, distraction-free presentation (new in v1.2).</span>
+    </div>
+    <div class="feature">
+      <strong>Open source</strong>
+      <span>Source code and build workflow available on GitHub.</span>
+    </div>
+  </div>
+
+  <h2>Multilingual interface</h2>
+  <p>
+    The app ships with two complete interface languages: <strong>English</strong> and
+    <strong>Bulgarian</strong>. On first launch it automatically selects the language that
+    matches your device's system language. You can switch between English and Bulgarian
+    at any time from the app's settings.
+  </p>
+
+  <h2>Installation</h2>
+
+  <h3>Option 1 — Direct APK download</h3>
+  <ol class="steps">
+    <li>Open the <a href="https://github.com/roman-bg/sirfidi-net/releases/latest">latest release</a>.</li>
+    <li>Download the <code>.apk</code> file.</li>
+    <li>On your device, allow installation from unknown sources and install the APK.</li>
+  </ol>
+
+  <h3>Option 2 — Automatic updates with Obtainium (recommended)</h3>
+  <ol class="steps">
+    <li>Install <a href="https://github.com/ImranR98/Obtainium">Obtainium</a> (from its GitHub Releases or F-Droid).</li>
+    <li>Open Obtainium → <strong>Add App</strong>.</li>
+    <li>Enter the repository URL:</li>
+  </ol>
+  <pre><code>https://github.com/roman-bg/sirfidi-net</code></pre>
+  <ol class="steps" start="4">
+    <li>Tap <strong>Add</strong> — Obtainium will find the latest release and offer to install it.</li>
+  </ol>
+
+  <div class="note">
+    Future updates are detected automatically. The APK signature must match the originally
+    installed one for an update to install.
+  </div>
+
+  <h2>Requirements</h2>
+  <ul>
+    <li>Android <em>(посочете минималната версия от build.gradle → minSdk)</em></li>
+    <li>Permission to install from unknown sources (first installation only)</li>
+  </ul>
+
+  <h2>Versions</h2>
+  <ul>
+    <li><strong>1.2</strong> — Updated release: 88 images, 88 entries, detailed morphological descriptions, offline access, bilingual interface (EN/BG), automatic language selection, full-screen splash screen.</li>
+    <li><strong>1.0</strong> — First public release: 88 images, 88 entries, detailed morphological descriptions, offline access, English interface.</li>
+  </ul>
+
+</div>
+
+<footer>
+  <p>
+    Atlas of Hoverflies · <a href="https://github.com/roman-bg/sirfidi-net">Source code</a> ·
+    <a href="PRIVACY.md">Privacy policy</a> ·
+    <a href="https://github.com/roman-bg/sirfidi-net/releases">All releases</a>
+  </p>
+</footer>
+
+</body>
+</html>
