@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<style>
+:root{--ink:#17212b;--muted:#66727d;--line:#dce2e7;--paper:#f4f6f7;--accent:#176b61}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#173b39;color:white;padding:22px max(18px,calc((100vw - 1100px)/2))}
+h1{font-size:clamp(1.35rem,3vw,2rem);margin:0 0 5px}header p{margin:0;color:#d4e5e1}
+main{max-width:1100px;margin:22px auto;padding:0 16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+button,input,select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:white;color:var(--ink)}
+button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);border-color:var(--accent);color:white}
+button:disabled{opacity:.4;cursor:not-allowed}input{flex:1;min-width:190px}
+.count{color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+.viewer{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;grid-template-columns:1fr;justify-items:center;box-shadow:0 5px 24px #17212b0b}
+.photo-wrap{width:min(100%,650px);height:min(62vh,610px);min-height:300px;display:flex;align-items:center;justify-content:center;background:#fff}
+.photo-wrap img{max-width:100%;max-height:100%;object-fit:contain}
+.genus{font:italic 700 clamp(1.5rem,4vw,2.2rem) Georgia,serif;text-align:center;margin:14px 0 4px}
+.sub{font-size:.9rem;color:var(--muted);text-align:center}
+.nav{display:flex;justify-content:center;gap:12px;margin:16px 0 24px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.tile{border:1px solid var(--line);background:white;border-radius:12px;padding:8px;cursor:pointer;text-align:center}
+.tile:hover,.tile:focus{border-color:var(--accent);outline:2px solid #176b6122}
+.tile img{width:100%;height:110px;object-fit:contain;background:white}
+.tile span{display:block;font:italic 650 1rem Georgia,serif;padding:5px 0 2px}
+.tile.active{border:2px solid var(--accent);padding:7px;background:#f0f8f6}
+.note{font-size:.84rem;color:var(--muted);margin:18px 2px}
+@media(max-width:600px){main{margin:14px auto}.viewer{padding:10px}.photo-wrap{min-height:260px;height:52vh}.count{width:100%;margin-left:0}}
+
+.modal{position:fixed;inset:0;background:#17212b99;display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal[hidden]{display:none}
+.modal-box{background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:24px 22px;position:relative;box-shadow:0 12px 40px #17212b44}
+#modal-close{position:absolute;top:10px;right:10px;padding:4px 10px;font-weight:700}
+#modal-title{font:italic 700 1.5rem Georgia,serif;margin:0 0 12px}
+#modal-body{font-size:1rem;line-height:1.55;color:var(--ink)}
+#modal-body p{margin:0 0 10px}
+.genus{cursor:pointer}
+.genus:hover{text-decoration:underline}
+
+</style>
+</head>
+<body>
+<header><h1></h1><p></p></header>
+<main>
+<div class="toolbar">
+<input id="search" type="search" placeholder="" aria-label="">
+<select id="jump" aria-label=""></select>
+<span class="count" id="count"></span>
+</div>
+<section class="viewer" aria-live="polite">
+<div class="photo-wrap"><img id="hero" alt=""></div>
+<div class="genus" id="genus"></div>
+<div class="sub" id="source"></div>
+</section>
+<div class="nav">
+<button id="prev"></button>
+<button class="primary" id="next"></button>
+</div>
+<h2></h2>
+<div class="grid" id="grid"></div>
+<p class="note"></p>
+
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <button id="modal-close" aria-label="">✕</button>
+    <h2 id="modal-title"></h2>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+</main>
+<script>
+// Езици: за нов език добавете lang/xx.js и кода му тук
+const SUPPORTED = ['en', 'bg'];
+const LANG_CODE = [location.hash.slice(1), ...(navigator.languages || [navigator.language])]
+  .map(l => String(l).slice(0, 2).toLowerCase())
+  .find(l => SUPPORTED.includes(l)) || 'en';
+document.documentElement.lang = LANG_CODE;
+document.write('<script src="lang/' + LANG_CODE + '.js"><\/script>');
+</script>
+<script src="data.js"></script>
+<script>
+const T = LANG.ui;
+document.title = T.title;
+document.querySelector('header h1').textContent = T.title;
+document.querySelector('header p').textContent = T.subtitle;
+const $ = s => document.querySelector(s);
+$('#search').placeholder = T.searchPh;
+$('#search').setAttribute('aria-label', T.searchAria);
+$('#jump').setAttribute('aria-label', T.jumpAria);
+$('#prev').textContent = T.prev;
+$('#next').textContent = T.next;
+$('.grid').previousElementSibling.textContent = T.all;
+$('.note').innerHTML = T.note;
+$('#modal-close').setAttribute('aria-label', T.close);
+let current=0, filtered=data.map((_,i)=>i);
+const hero=document.getElementById('hero'), genus=document.getElementById('genus'),
+source=document.getElementById('source'), count=document.getElementById('count'),
+jump=document.getElementById('jump'), search=document.getElementById('search'),
+grid=document.getElementById('grid'), prev=document.getElementById('prev'), next=document.getElementById('next');
+function render(){
+ const item=data[current]; hero.src=item.img; hero.alt=T.alt+item.name;
+ genus.textContent=item.name; source.textContent=T.source+item.page;
+ count.textContent=(current+1)+' / '+data.length;
+ prev.disabled=current===0; next.disabled=current===data.length-1;
+ jump.value=String(current);
+ document.querySelectorAll('.tile').forEach((el,i)=>el.classList.toggle('active',Number(el.dataset.index)===current));
+}
+function makeGrid(){
+ grid.innerHTML=''; jump.innerHTML='';
+ data.forEach((d,i)=>{
+  const opt=document.createElement('option');opt.value=i;opt.textContent=d.name;jump.append(opt);
+  const b=document.createElement('button');b.className='tile';b.dataset.index=i;
+  const im=document.createElement('img');im.src=d.img;im.alt='';
+  const label=document.createElement('span');label.textContent=d.name;
+  b.append(im,label);b.addEventListener('click',()=>{current=i;render();window.scrollTo({top:0,behavior:'smooth'});});
+  grid.append(b);
+ });
+}
+prev.onclick=()=>{if(current>0){current--;render()}};
+next.onclick=()=>{if(current<data.length-1){current++;render()}};
+jump.onchange=()=>{current=Number(jump.value);render()};
+search.oninput=()=>{
+ const q=search.value.trim().toLocaleLowerCase(LANG_CODE);
+ document.querySelectorAll('.tile').forEach(el=>{
+  const name=data[Number(el.dataset.index)].name.toLocaleLowerCase(LANG_CODE);
+  el.hidden=!name.includes(q);
+ });
+};
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select'))return;
+ if(e.key==='ArrowRight'&&current<data.length-1){current++;render()}
+ if(e.key==='ArrowLeft'&&current>0){current--;render()}
+});
+makeGrid();render();
+
+/* === Добавено от add_info.py === */
+const INFO = LANG.info;
+data.forEach(d => { d.info = INFO[d.name] || null; });
+
+const modal = document.getElementById('modal');
+const mTitle = document.getElementById('modal-title');
+const mBody  = document.getElementById('modal-body');
+
+function openInfo(idx){
+  const it = data[idx];
+  if(!it) return;
+  mTitle.textContent = it.name;
+  mBody.replaceChildren();
+  (it.info || T.noInfo).split('\n').forEach(line => {
+    const p = document.createElement('p');
+    const m = line.match(new RegExp('^(' + T.headings.join('|') + '): (.*)$'));
+    if(m){ const b = document.createElement('strong'); b.textContent = m[1] + ': '; p.append(b, m[2]); }
+    else p.textContent = line;
+    mBody.append(p);
+  });
+  modal.hidden = false;
+}
+document.getElementById('modal-close').onclick = () => modal.hidden = true;
+modal.addEventListener('click', e => { if(e.target === modal) modal.hidden = true; });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') modal.hidden = true; });
+
+document.getElementById('genus').addEventListener('click', () => {
+  const name = document.getElementById('genus').textContent.trim();
+  const idx = data.findIndex(d => d.name === name);
+  if(idx >= 0) openInfo(idx);
+});
+
+document.getElementById('grid').addEventListener('click', e => {
+  const tile = e.target.closest('.tile');
+  if(!tile) return;
+  const name = tile.querySelector('span')?.textContent.trim();
+  const idx = data.findIndex(d => d.name === name);
+  if(idx >= 0) openInfo(idx);
+});
+
+</script>
+</body></html>
