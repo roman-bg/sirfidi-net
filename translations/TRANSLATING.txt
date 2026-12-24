@@ -1,0 +1,90 @@
+HOW TO TRANSLATE THE HOVERFLY ATLAS
+A step-by-step guide. You do not need any programming knowledge.
+
+You received the file en.js. It contains all the English text of the atlas.
+You will replace the English text with text in your language.
+It is about 5400 words. You can do it in several sittings.
+
+
+STEP 1. MAKE A COPY
+Copy en.js and rename the copy with the two-letter code of your language.
+Examples: German de.js, Romanian ro.js, Greek el.js, Serbian sr.js, Polish pl.js
+On Windows, turn on "File name extensions" (in File Explorer, View menu),
+so that you do not get a name like de.js.txt.
+
+
+STEP 2. OPEN THE FILE
+Use a plain text editor:
+  Windows: Notepad (or Notepad++, which is free)
+  Mac: TextEdit, after choosing Format > Make Plain Text
+  (and turn off "Smart quotes" in the TextEdit settings)
+Do NOT use Microsoft Word. It changes the quotation marks and breaks the file.
+
+
+STEP 3. TRANSLATE
+Each line has a name on the LEFT and a text on the RIGHT:
+
+    "prev": "← Previous genus",
+
+Translate only the text on the right. In German:
+
+    "prev": "← Vorherige Gattung",
+
+The file has three parts.
+
+Part A, "ui": titles, buttons and short messages.
+Keep the space before the closing quotation mark in "alt" and "source".
+
+Part B, "headings": four words used as titles inside every description.
+
+    "General appearance",
+    "Diagnostic characters",
+    "Compare with",
+    "Biology"
+
+Translate them first and write them down.
+In Part C you must use exactly the same words.
+
+Part C, "info": one description for each of the 88 genera.
+A description is one long line. For example:
+
+    "Baccha": "Syrphinae · 8–12 mm\nGeneral appearance: Very slender, dark fly. ...",
+
+  "Baccha"             do not translate (name of the genus)
+  Syrphinae · 8–12 mm  do not translate (subfamily and size)
+  \n                   do not delete (it starts a new line)
+  General appearance:  replace with your word from Part B, then colon and space
+  the rest             translate
+
+
+DO NOT CHANGE
+  - Latin names of genera, species, subfamilies and families
+  - wing vein names (for example R4+5, M1) and measurements
+  - anything on the left of the colon (window.LANG, "ui", "info", "title", "prev" ...)
+  - symbols such as \n  &amp;  <i>  </i>
+  - quotation marks " at the start and end of each text, and commas at the end of lines
+  - brackets { } [ ]
+
+
+ONE IMPORTANT RULE ABOUT QUOTATION MARKS
+Do not type the sign " inside a text. It tells the program that the text has ended.
+If you need quotation marks, use these: „ “  « »  ‘ ’
+
+
+ABOUT TERMS
+Please use the morphological terms that entomologists use in your country.
+If there is no good term in your language, keep the English or Latin one.
+If you think a description contains a scientific mistake, do not correct it
+in the translation. Write it to us separately, so it can be fixed in all languages.
+
+
+STEP 4. SAVE
+Save the file in UTF-8 format, so that all letters are kept.
+  Notepad: File > Save as > Encoding: UTF-8
+
+
+STEP 5. SEND IT BACK
+Send us your file (for example de.js) and your name,
+so that you can be credited as the translator.
+We will check it and add it to the app.
+It is not a problem if something is broken. We will fix it.
