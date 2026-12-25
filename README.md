@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="baner.png" alt="Atlas of Hoverflies Banner" width="100%">
+</p>
+
 # Atlas of Hoverflies
 
 **Atlas of Hoverflies** is an illustrated educational atlas of hoverfly genera (Diptera: Syrphidae) for Android. The app provides offline access to 88 embedded images and 88 genus information entries, with detailed morphological descriptions and a bilingual interface (English and Bulgarian).
