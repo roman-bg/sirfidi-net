@@ -1,76 +1,392 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hoverfly Guide — Offline Field App</title>
-  <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #0f1f18; color: #e8f0ea; line-height: 1.6; }
-    .wrap { max-width: 900px; margin: 0 auto; padding: 20px; }
-    .nav { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 16px; }
-    button { background: #1b3328; color: #e8f0ea; border: 1px solid #2a4a3a; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
-    button.on { background: #e8a33d; color: #1a1408; border-color: #e8a33d; }
-    img { width: 100%; border-radius: 12px; display: block; }
-    .btns { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
-    .btn { padding: 12px 20px; border-radius: 8px; background: #1b3328; color: #e8f0ea; text-decoration: none; font-weight: 600; border: 1px solid #2a4a3a; }
-    .btn.main { background: #e8a33d; color: #1a1408; border-color: #e8a33d; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .card { background: #1b3328; padding: 16px; border-radius: 10px; border: 1px solid #2a4a3a; }
-    pre { background: #0a1711; padding: 12px; border-radius: 8px; overflow-x: auto; }
-    footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #2a4a3a; color: #a8bdb0; font-size: .9rem; }
-    footer a { color: #e8a33d; text-decoration: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas of Hoverflies — Offline Field Guide</title>
+<meta name="description" content="An illustrated educational atlas of hoverfly genera (Diptera: Syrphidae). 88 genera, 88 images, offline access, bilingual interface.">
+<style>
+  :root {
+    --bg: #0f1f18;
+    --bg-soft: #162a21;
+    --card: #1b3328;
+    --text: #e8f0ea;
+    --muted: #a8bdb0;
+    --accent: #e8a33d;
+    --accent-2: #6fbf73;
+    --border: #2a4a3a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .topbar {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 20px 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .lang-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .12s ease, color .12s ease;
+  }
+  .lang-btn:hover { background: #234536; color: var(--text); }
+  .lang-btn.active {
+    background: var(--accent);
+    color: #1a1408;
+    border-color: var(--accent);
+  }
+
+  .hero {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 20px 0;
+  }
+  .hero img {
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    display: block;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    margin: 28px 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin: 0 0 28px;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px 0 40px;
+  }
+  .btn {
+    display: inline-block;
+    padding: 13px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    transition: transform .12s ease, background .12s ease;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); background: #234536; }
+  .btn.primary {
+    background: var(--accent);
+    color: #1a1408;
+    border-color: var(--accent);
+  }
+  .btn.primary:hover { background: #f2b455; }
+
+  h2 {
+    font-size: 1.35rem;
+    margin: 44px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .feature {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .feature strong { display: block; margin-bottom: 4px; }
+  .feature span { color: var(--muted); font-size: .94rem; }
+
+  ol.steps { padding-left: 22px; }
+  ol.steps li { margin-bottom: 10px; }
+
+  pre {
+    background: #0a1711;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: .92rem;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  .note {
+    background: var(--bg-soft);
+    border-left: 3px solid var(--accent-2);
+    padding: 14px 18px;
+    border-radius: 0 10px 10px 0;
+    color: var(--muted);
+    margin: 20px 0;
+    font-size: .95rem;
+  }
+
+  footer {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+    color: var(--muted);
+    font-size: .9rem;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--muted); }
+</style>
 </head>
 <body>
-<div class="wrap">
-  <div class="nav">
-    <button id="en" onclick="setLang('en')">EN</button>
-    <button id="bg" onclick="setLang('bg')">BG</button>
-  </div>
-  <img src="baner.png" alt="Banner">
-  <h1 data-t="h1">Hoverfly Guide</h1>
-  <p data-t="sub">Offline Android field guide covering 88 Syrphidae genera in English and Bulgarian.</p>
-  <div class="btns">
-    <a class="btn main" href="https://github.com" data-t="dl">Download APK (v1.2)</a>
-    <a class="btn" href="https://github.com" data-t="src">GitHub Repository</a>
-    <a class="btn" href="PRIVACY.md" data-t="priv">Privacy</a>
-  </div>
-  <h2 data-t="fh">Highlights</h2>
-  <div class="grid">
-    <div class="card"><strong data-t="f1">88 Photos</strong><br><span data-t="f1d">Embedded offline genus illustrations.</span></div>
-    <div class="card"><strong data-t="f2">88 Profiles</strong><br><span data-t="f2d">Detailed morphological notes per genus.</span></div>
-    <div class="card"><strong data-t="f3">100% Offline</strong><br><span data-t="f3d">Works in the field without internet.</span></div>
-    <div class="card"><strong data-t="f4">Bilingual UI</strong><br><span data-t="f4d">Auto-detects English or Bulgarian.</span></div>
-  </div>
-  <h2 data-t="ih">Installation</h2>
-  <ol>
-    <li data-t="i1">Download the latest APK from Releases.</li>
-    <li data-t="i2">Allow unknown sources in Android settings and install.</li>
-    <li data-t="i3">For auto-updates, add this repo to Obtainium:</li>
-  </ol>
-  <pre><code>https://github.com</code></pre>
-  <h2 data-t="rh">Requirements</h2>
-  <ul>
-    <li data-t="r1">Android 7.0 or higher (API 24+)</li>
-    <li data-t="r2">Install from unknown sources permission</li>
-  </ul>
-  <footer>
-    <a href="https://github.com">GitHub</a> ·
-    <a href="PRIVACY.md">Privacy</a> ·
-    <a href="https://creativecommons.org" target="_blank">CC BY-SA 4.0</a>
-  </footer>
+
+<div class="topbar">
+  <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+  <button class="lang-btn" id="btn-bg" onclick="setLang('bg')">BG</button>
 </div>
+
+<div class="hero">
+  <img src="baner.png" alt="Atlas of Hoverflies — 88 Genera, Offline Field Guide">
+</div>
+
+<div class="container">
+
+  <h1 data-i18n="title">Atlas of Hoverflies</h1>
+  <p class="subtitle" data-i18n="subtitle">
+    An illustrated educational atlas of hoverfly genera (Diptera: Syrphidae) for Android —
+    88 genera, detailed morphological descriptions, fully offline.
+  </p>
+
+  <div class="cta-row">
+    <a class="btn primary" href="https://github.com/roman-bg/sirfidi-net/releases/latest" data-i18n="download">
+      ⬇ Download APK (v1.2)
+    </a>
+    <a class="btn" href="https://github.com/roman-bg/sirfidi-net" data-i18n="source">
+      View source on GitHub
+    </a>
+    <a class="btn" href="PRIVACY.md" data-i18n="privacy">
+      Privacy policy
+    </a>
+  </div>
+
+  <h2 data-i18n="features_h">Features</h2>
+  <div class="features">
+    <div class="feature">
+      <strong data-i18n="f1_t">88 embedded images</strong>
+      <span data-i18n="f1_d">High-quality photographs of hoverfly genera, stored inside the app.</span>
+    </div>
+    <div class="feature">
+      <strong data-i18n="f2_t">88 genus entries</strong>
+      <span data-i18n="f2_d">Detailed morphological descriptions for each genus.</span>
+    </div>
+    <div class="feature">
+      <strong data-i18n="f3_t">Offline access</strong>
+      <span data-i18n="f3_d">No internet connection required — ideal for field use.</span>
+    </div>
+    <div class="feature">
+      <strong data-i18n="f4_t">Bilingual interface</strong>
+      <span data-i18n="f4_d">English and Bulgarian, selected automatically from your device language.</span>
+    </div>
+    <div class="feature">
+      <strong data-i18n="f5_t">Full-screen splash</strong>
+      <span data-i18n="f5_d">Clean, distraction-free presentation (new in v1.2).</span>
+    </div>
+    <div class="feature">
+      <strong data-i18n="f6_t">Open source</strong>
+      <span data-i18n="f6_d">Source code and build workflow available on GitHub.</span>
+    </div>
+  </div>
+
+  <h2 data-i18n="lang_h">Multilingual interface</h2>
+  <p data-i18n="lang_p">
+    The app ships with two complete interface languages: English and Bulgarian. On first launch
+    it automatically selects the language that matches your device's system language. You can
+    switch between English and Bulgarian at any time from the app's settings.
+  </p>
+
+  <h2 data-i18n="install_h">Installation</h2>
+
+  <h3 data-i18n="opt1_h">Option 1 — Direct APK download</h3>
+  <ol class="steps">
+    <li data-i18n="opt1_1">Open the latest release.</li>
+    <li data-i18n="opt1_2">Download the .apk file.</li>
+    <li data-i18n="opt1_3">On your device, allow installation from unknown sources and install the APK.</li>
+  </ol>
+
+  <h3 data-i18n="opt2_h">Option 2 — Automatic updates with Obtainium (recommended)</h3>
+  <ol class="steps">
+    <li data-i18n="opt2_1">Install Obtainium (from its GitHub Releases or F-Droid).</li>
+    <li data-i18n="opt2_2">Open Obtainium → Add App.</li>
+    <li data-i18n="opt2_3">Enter the repository URL:</li>
+  </ol>
+  <pre><code>https://github.com/roman-bg/sirfidi-net</code></pre>
+  <ol class="steps" start="4">
+    <li data-i18n="opt2_4">Tap Add — Obtainium will find the latest release and offer to install it.</li>
+  </ol>
+
+  <div class="note" data-i18n="note">
+    Future updates are detected automatically. The APK signature must match the originally
+    installed one for an update to install.
+  </div>
+
+  <h2 data-i18n="req_h">Requirements</h2>
+  <ul>
+    <li data-i18n="req_1">Android 7</li>
+    <li data-i18n="req_2">Permission to install from unknown sources (first installation only)</li>
+  </ul>
+
+  <h2 data-i18n="ver_h">Versions</h2>
+  <ul>
+    <li data-i18n="ver_1">1.2 — Updated release: 88 images, 88 entries, detailed morphological descriptions, offline access, bilingual interface (EN/BG), automatic language selection, full-screen splash screen.</li>
+    <li data-i18n="ver_2">1.0 — First public release: 88 images, 88 entries, detailed morphological descriptions, offline access, English interface.</li>
+  </ul>
+
+</div>
+
+<footer>
+  <p>
+    <span data-i18n="footer">Atlas of Hoverflies</span> ·
+    <a href="https://github.com/roman-bg/sirfidi-net" data-i18n="footer_src">Source code</a> ·
+    <a href="PRIVACY.md" data-i18n="footer_priv">Privacy policy</a> ·
+    <a href="https://github.com/roman-bg/sirfidi-net/releases" data-i18n="footer_rel">All releases</a>
+  </p>
+</footer>
+
 <script>
-const T = {
-  en: { h1:"Hoverfly Guide", sub:"Offline Android field guide covering 88 Syrphidae genera in English and Bulgarian.", dl:"Download APK (v1.2)", src:"GitHub Repository", priv:"Privacy", fh:"Highlights", f1:"88 Photos", f1d:"Embedded offline genus illustrations.", f2:"88 Profiles", f2d:"Detailed morphological notes per genus.", f3:"100% Offline", f3d:"Works in the field without internet.", f4:"Bilingual UI", f4d:"Auto-detects English or Bulgarian.", ih:"Installation", i1:"Download the latest APK from Releases.", i2:"Allow unknown sources in Android settings and install.", i3:"For auto-updates, add this repo to Obtainium:", rh:"Requirements", r1:"Android 7.0 or higher (API 24+)", r2:"Install from unknown sources permission" },
-  bg: { h1:"Атлас на сирфидните мухи", sub:"Офлайн полеви справочник за Android за 88 рода Syrphidae на български и английски.", dl:"Изтегли APK (v1.2)", src:"GitHub хранилище", priv:"Поверителност", fh:"Основни функции", f1:"88 снимки", f1d:"Вградени илюстрации за работа офлайн.", f2:"88 профила", f2d:"Подробни морфологични бележки за всеки род.", f3:"100% офлайн", f3d:"Работи на терен без интернет връзка.", f4:"Двуезичен интерфейс", f4d:"Автоматичен избор на български или английски.", ih:"Инсталиране", i1:"Изтеглете последния APK файл от Releases.", i2:"Разрешете неизвестни източници в Android и инсталирайте.", i3:"За автоматични обновления добавете адреса в Obtainium:", rh:"Изисквания", r1:"Android 7.0 или по-нова версия (API 24+)", r2:"Разрешение за инсталиране от неизвестни източници" }
+const I18N = {
+  en: {
+    title: "Atlas of Hoverflies",
+    subtitle: "An illustrated educational atlas of hoverfly genera (Diptera: Syrphidae) for Android — 88 genera, detailed morphological descriptions, fully offline.",
+    download: "⬇ Download APK (v1.2)",
+    source: "View source on GitHub",
+    privacy: "Privacy policy",
+    features_h: "Features",
+    f1_t: "88 embedded images",
+    f1_d: "High-quality photographs of hoverfly genera, stored inside the app.",
+    f2_t: "88 genus entries",
+    f2_d: "Detailed morphological descriptions for each genus.",
+    f3_t: "Offline access",
+    f3_d: "No internet connection required — ideal for field use.",
+    f4_t: "Bilingual interface",
+    f4_d: "English and Bulgarian, selected automatically from your device language.",
+    f5_t: "Full-screen splash",
+    f5_d: "Clean, distraction-free presentation (new in v1.2).",
+    f6_t: "Open source",
+    f6_d: "Source code and build workflow available on GitHub.",
+    lang_h: "Multilingual interface",
+    lang_p: "The app ships with two complete interface languages: English and Bulgarian. On first launch it automatically selects the language that matches your device's system language. You can switch between English and Bulgarian at any time from the app's settings.",
+    install_h: "Installation",
+    opt1_h: "Option 1 — Direct APK download",
+    opt1_1: "Open the latest release.",
+    opt1_2: "Download the .apk file.",
+    opt1_3: "On your device, allow installation from unknown sources and install the APK.",
+    opt2_h: "Option 2 — Automatic updates with Obtainium (recommended)",
+    opt2_1: "Install Obtainium (from its GitHub Releases or F-Droid).",
+    opt2_2: "Open Obtainium → Add App.",
+    opt2_3: "Enter the repository URL:",
+    opt2_4: "Tap Add — Obtainium will find the latest release and offer to install it.",
+    note: "Future updates are detected automatically. The APK signature must match the originally installed one for an update to install.",
+    req_h: "Requirements",
+    req_1: "Android 7",
+    req_2: "Permission to install from unknown sources (first installation only)",
+    ver_h: "Versions",
+    ver_1: "1.2 — Updated release: 88 images, 88 entries, detailed morphological descriptions, offline access, bilingual interface (EN/BG), automatic language selection, full-screen splash screen.",
+    ver_2: "1.0 — First public release: 88 images, 88 entries, detailed morphological descriptions, offline access, English interface.",
+    footer: "Atlas of Hoverflies",
+    footer_src: "Source code",
+    footer_priv: "Privacy policy",
+    footer_rel: "All releases"
+  },
+  bg: {
+    title: "Атлас на сирфидните мухи",
+    subtitle: "Илюстрован образователен атлас на родовете сирфидни мухи (Diptera: Syrphidae) за Android — 88 рода, подробни морфологични описания, напълно офлайн.",
+    download: "⬇ Изтегли APK (v1.2)",
+    source: "Изходен код в GitHub",
+    privacy: "Политика за поверителност",
+    features_h: "Функции",
+    f1_t: "88 вградени изображения",
+    f1_d: "Висококачествени снимки на родове сирфидни мухи, съхранени в приложението.",
+    f2_t: "88 описания на родове",
+    f2_d: "Подробни морфологични описания за всеки род.",
+    f3_t: "Офлайн достъп",
+    f3_d: "Не изисква интернет връзка — идеално за полеви условия.",
+    f4_t: "Двуезичен интерфейс",
+    f4_d: "Английски и български, избират се автоматично според езика на устройството.",
+    f5_t: "Full-screen splash",
+    f5_d: "Чисто, ненатоварващо представяне (ново във v1.2).",
+    f6_t: "Отворен код",
+    f6_d: "Изходният код и workflow за компилация са достъпни в GitHub.",
+    lang_h: "Многоезичен интерфейс",
+    lang_p: "Приложението идва с два напълно завършени интерфейсни езика: английски и български. При първо стартиране автоматично избира езика, съответстващ на системния език на устройството. Можете да превключвате между английски и български по всяко време от настройките на приложението.",
+    install_h: "Инсталиране",
+    opt1_h: "Вариант 1 — Директно изтегляне на APK",
+    opt1_1: "Отворете последното издание.",
+    opt1_2: "Изтеглете .apk файла.",
+    opt1_3: "На устройството разрешете инсталиране от неизвестни източници и инсталирайте APK.",
+    opt2_h: "Вариант 2 — Автоматични актуализации с Obtainium (препоръчано)",
+    opt2_1: "Инсталирайте Obtainium (от неговите GitHub Releases или F-Droid).",
+    opt2_2: "Отворете Obtainium → Add App.",
+    opt2_3: "Въведете URL адреса на хранилището:",
+    opt2_4: "Натиснете Add — Obtainium ще намери последното издание и ще предложи инсталиране.",
+    note: "Бъдещите актуализации се засичат автоматично. Подписът на APK файла трябва да съвпада с първоначално инсталирания, за да се инсталира актуализацията.",
+    req_h: "Изисквания",
+    req_1: "Android 7",
+    req_2: "Разрешение за инсталиране от неизвестни източници (само при първа инсталация)",
+    ver_h: "Версии",
+    ver_1: "1.2 — Актуализирано издание: 88 изображения, 88 записа, подробни морфологични описания, офлайн достъп, двуезичен интерфейс (EN/BG), автоматичен избор на език, full-screen splash screen.",
+    ver_2: "1.0 — Първо публично издание: 88 изображения, 88 записа, подробни морфологични описания, офлайн достъп, английски интерфейс.",
+    footer: "Атлас на сирфидните мухи",
+    footer_src: "Изходен код",
+    footer_priv: "Политика за поверителност",
+    footer_rel: "Всички издания"
+  }
 };
-function setLang(l) {
-  document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[l][e.dataset.t]);
-  document.getElementById('en').classList.toggle('on', l==='en');
-  document.getElementById('bg').classList.toggle('on', l==='bg');
+
+function setLang(lang) {
+  if (!I18N[lang]) lang = 'en';
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (I18N[lang][key]) el.textContent = I18N[lang][key];
+  });
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-bg').classList.toggle('active', lang === 'bg');
+  try { localStorage.setItem('lang', lang); } catch (e) {}
 }
-setLang((navigator.language||'').startsWith('bg') ? 'bg' : 'en');
+
+(function init() {
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  const browser = (navigator.language || 'en').toLowerCase().startsWith('bg') ? 'bg' : 'en';
+  setLang(saved || browser);
+})();
 </script>
+
 </body>
 </html>
