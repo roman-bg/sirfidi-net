@@ -1,98 +1,41 @@
 <p align="center">
-  <img src="baner.png" alt="Atlas of Hoverflies Banner" width="100%">
+  <img src="baner.png" alt="Project Banner" width="100%">
 </p>
 
-# Atlas of Hoverflies
+# Hoverfly Guide
 
-**Atlas of Hoverflies** is an illustrated educational atlas of hoverfly genera (Diptera: Syrphidae) for Android. The app provides offline access to 88 embedded images and 88 genus information entries, with detailed morphological descriptions and a bilingual interface (English and Bulgarian).
+An offline educational Android app covering 88 Syrphidae genera with photos and morphological notes in English and Bulgarian.
 
-## Features
+## Key Highlights
+- **88 species profiles** with embedded illustrations
+- **Offline functionality** requiring no internet access
+- **Dual-language UI** supporting English and Bulgarian
+- **Splash screen** added in v1.2
 
-- **88 embedded hoverfly images**
-- **88 genus information entries**
-- **Detailed morphological descriptions**
-- **Offline access** — no internet connection required
-- **Bilingual interface**: English and Bulgarian
-- **Automatic language selection** based on the device language
-- **Full-screen splash screen** (introduced in version 1.2)
+## Language Support
+The interface detects your phone's system language automatically upon first launch, using Bulgarian when active and English otherwise. You can also toggle languages inside the app menu if supported by your build.
 
-## Multilingual Interface
+## Setup
+1. Visit the [Releases page](https://github.com) to grab the latest APK (v1.2).
+2. Enable installation from unknown sources on your Android device and run the installer.
+3. For automatic updates, paste `https://github.com` into [Obtainium](https://github.com).
 
-The app ships with two complete interface languages: **English** and **Bulgarian**. On first launch, it automatically selects the language that matches your device's system language. If your device is set to Bulgarian, the interface appears in Bulgarian; otherwise it defaults to English.
-
-The language can be changed manually at any time from the app's settings, so you can switch between English and Bulgarian regardless of your device language.
-
-## Installation
-
-### Option 1: Direct APK download
-
-1. Open the releases page: **https://github.com/roman-bg/sirfidi-net/releases**
-2. Download the latest `.apk` file (version 1.2).
-3. On your device, allow installation from unknown sources and install the APK.
-
-### Option 2: Automatic updates with Obtainium (recommended)
-
-[Obtainium](https://github.com/ImranR98/Obtainium) tracks GitHub Releases and installs new versions automatically.
-
-1. Install Obtainium (from its GitHub Releases or from F-Droid).
-2. Open Obtainium → **Add App**.
-3. Enter the repository URL:
-   ```
-   https://github.com/roman-bg/sirfidi-net
-   ```
-4. Tap **Add** — Obtainium will find the latest Release and offer to install it.
-
-Future updates will be detected automatically. The APK signature must match the originally installed one for an update to install.
-
-## Requirements
-
-- Android *(fill in the minimum version from `build.gradle` → `minSdk`)*
+## System Needs
+- Android OS (check `minSdk` in `build.gradle` for the exact version)
 - Permission to install from unknown sources (first installation only)
 
-## Privacy
-
-See [PRIVACY.md](PRIVACY.md) for details on data handling.
-
-## Development and Building
-
-The repository uses Gradle and GitHub Actions.
-
+## Source & Build
+Clone the code and compile locally using Gradle:
 ```bash
-git clone https://github.com/roman-bg/sirfidi-net.git
+git clone https://github.com
 cd sirfidi-net
 ./gradlew assembleDebug
 ```
+Automated builds run via GitHub Actions whenever a new tag is pushed.
 
-Builds run automatically on tag push via `.github/workflows/build-apk.yml`, and the result is uploaded to GitHub Releases.
+## Privacy & License
+Review [PRIVACY.md](PRIVACY.md) for data practices.
 
-## Project Structure
+[![License: CC BY-SA 4.0](https://shields.io)](https://creativecommons.org)
 
-| Path | Description |
-|------|-------------|
-| `app/` | Android app source code (Java) |
-| `translations/` | Translation files |
-| `.github/workflows/` | CI configuration for automatic APK builds |
-| `build.gradle`, `settings.gradle`, `gradle.properties` | Gradle configuration |
-| `PRIVACY.md` | Privacy policy |
-| `README_BG.md` | Bulgarian description |
-
-## Versions
-
-| Version | Description |
-|---------|-------------|
-| **1.2** | Updated release: 88 images, 88 entries, detailed morphological descriptions, offline access, bilingual interface (EN/BG), automatic language selection, full-screen splash screen |
-| **1.0** | First public release: 88 images, 88 entries, detailed morphological descriptions, offline access, English interface |
-
-## Contributing
-
-Contributions are welcome. For translations, see `translations/TRANSLATING.txt`. For code changes, open an issue or pull request.
-
-## License
-
-*(fill in the license — e.g. MIT, GPL-3.0; if there is no LICENSE file, add one)*
-
----
-
-**Notes:**
-- Fill in the minimum Android version from `build.gradle` (`minSdk`) and the license.
-- The "Multilingual Interface" section describes the bilingual EN/BG interface, automatic language selection, and manual switching. If manual switching is not actually implemented in the app, remove that sentence.
+This project and its educational content are licensed under the **Creative Commons Attribution-ShareAlike 4.0 International License** — see the [LICENSE](LICENSE) file for details.
