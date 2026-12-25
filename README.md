@@ -1,10 +1,14 @@
 <p align="center">
-  <img src="baner.png" alt="Project Banner" width="100%">
+  <a href="https://syrphidae.xyz/">
+    <img src="baner.png" alt="Hoverfly Guide Banner" width="100%">
+  </a>
 </p>
 
 # Hoverfly Guide
 
 An offline educational Android app covering 88 Syrphidae genera with photos and morphological notes in English and Bulgarian.
+
+🌐 **Official Website & Direct Download:** [syrphidae.xyz](https://syrphidae.xyz/)
 
 ## Key Highlights
 - **88 species profiles** with embedded illustrations
@@ -13,10 +17,10 @@ An offline educational Android app covering 88 Syrphidae genera with photos and 
 - **Splash screen** added in v1.2
 
 ## Language Support
-The interface detects your phone's system language automatically upon first launch, using Bulgarian when active and English otherwise. You can also toggle languages inside the app menu if supported by your build.
+The interface detects your phone's system language automatically upon first launch, using Bulgarian when active and English otherwise. You can switch between English and Bulgarian anytime inside the app settings.
 
 ## Setup
-1. Visit the [Releases page](https://github.com) to grab the latest APK (v1.2).
+1. Download the latest APK (v1.2) from [syrphidae.xyz](https://syrphidae.xyz/) or the [Releases page](https://github.com).
 2. Enable installation from unknown sources on your Android device and run the installer.
 3. For automatic updates, paste `https://github.com` into [Obtainium](https://github.com).
 
