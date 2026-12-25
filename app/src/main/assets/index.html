@@ -39,6 +39,7 @@ button:disabled{opacity:.4;cursor:not-allowed}input{flex:1;min-width:190px}
 #modal-body p{margin:0 0 10px}
 .genus{cursor:pointer}
 .genus:hover{text-decoration:underline}
+#quiz-link{padding:10px 16px;border-radius:10px;background:var(--accent);color:#fff;font-weight:650;text-decoration:none}
 
 </style>
 </head>
@@ -48,6 +49,7 @@ button:disabled{opacity:.4;cursor:not-allowed}input{flex:1;min-width:190px}
 <div class="toolbar">
 <input id="search" type="search" placeholder="" aria-label="">
 <select id="jump" aria-label=""></select>
+<a id="quiz-link" href="quiz.html"></a>
 <span class="count" id="count"></span>
 </div>
 <section class="viewer" aria-live="polite">
@@ -177,5 +179,18 @@ document.getElementById('grid').addEventListener('click', e => {
   if(idx >= 0) openInfo(idx);
 });
 
+</script>
+<script>
+/* === Връзка към теста === */
+// Същият избор на език като в атласа: #bg / #en, иначе езика на телефона, иначе английски
+const QUIZ_SUPPORTED = ['en', 'bg'];
+const QUIZ_CODE = [location.hash.slice(1), ...(navigator.languages || [navigator.language])]
+  .map(l => String(l).slice(0, 2).toLowerCase())
+  .find(l => QUIZ_SUPPORTED.includes(l)) || 'en';
+document.write('<script src="lang/quiz_' + QUIZ_CODE + '.js"><\/script>');
+</script>
+<script>
+document.getElementById('quiz-link').textContent = window.QUIZ_LANG.open;
+if(location.hash) document.getElementById('quiz-link').href = 'quiz.html' + location.hash;
 </script>
 </body></html>
