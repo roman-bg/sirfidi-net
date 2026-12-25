@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f2f3ee;color:#1c201a}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:4px 0 12px}
+.bar{display:flex;justify-content:space-between;font-size:.95rem;margin-bottom:6px}
+.track{height:6px;background:#dcdfd4;border-radius:3px;overflow:hidden;margin-bottom:14px}
+.track i{display:block;height:100%;background:#5a7040;width:0;transition:width .25s}
+figure{margin:0 0 14px;background:#fff;border:1px solid #d8dbd0;border-radius:12px;padding:10px;height:min(46vh,380px);display:flex;align-items:center;justify-content:center}
+figure img{width:100%;height:100%;object-fit:contain}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid #c9cdbf;background:#fff;color:inherit;padding:13px 16px;width:100%}
+.opt{display:block;margin-bottom:10px;text-align:left;font-style:italic;font-size:1.1rem}
+.opt:hover:enabled{border-color:#5a7040}
+.opt:disabled{cursor:default;color:#1c201a;opacity:1}
+.opt.ok{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.opt.bad{background:#c62828;border-color:#c62828;color:#fff}
+.opt.ok::after{content:"  ✓";font-style:normal}
+.opt.bad::after{content:"  ✗";font-style:normal}
+.main{background:#3f5230;border-color:#3f5230;color:#fff;margin-top:6px}
+[hidden]{display:none!important}
+#end{text-align:center;background:#fff;border-radius:12px;padding:22px}
+#score{font-size:2.6rem;font-weight:700;margin:6px 0}
+#miss{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+#miss div{border:1px solid #d8dbd0;border-radius:10px;padding:6px;font-style:italic}
+#miss img{width:100%;height:110px;object-fit:contain}
+#end button{margin-top:8px}
+.back{display:inline-block;margin-bottom:8px;padding:8px 14px;border:2px solid #c9cdbf;border-radius:10px;background:#fff;color:#3f5230;font-weight:650;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<a class="back" id="back" href="index.html"></a>
+<h1></h1>
+<section id="quiz">
+  <div class="bar"><span id="num"></span><span id="pts"></span></div>
+  <div class="track"><i id="prog"></i></div>
+  <figure><img id="pic" alt=""></figure>
+  <div id="opts" aria-live="polite"></div>
+  <button id="next" class="main" hidden></button>
+</section>
+<section id="end" hidden>
+  <div id="yours"></div>
+  <div id="score"></div>
+  <div id="pct"></div>
+  <div id="miss"></div>
+  <button id="retry" hidden></button>
+  <button id="again" class="main"></button>
+</section>
+</main>
+<script>
+// Същият избор на език като в атласа: #bg / #en, иначе езика на телефона, иначе английски
+const QUIZ_SUPPORTED = ['en', 'bg'];
+const QUIZ_CODE = [location.hash.slice(1), ...(navigator.languages || [navigator.language])]
+  .map(l => String(l).slice(0, 2).toLowerCase())
+  .find(l => QUIZ_SUPPORTED.includes(l)) || 'en';
+document.write('<script src="lang/quiz_' + QUIZ_CODE + '.js"><\/script>');
+</script>
+<script src="quiz-data.js"></script>
+<script>
+const D=window.QUIZ_DATA;
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let q,n,score,wrong;
+const T=window.QUIZ_LANG;
+const fill=(s,v)=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]);
+document.documentElement.lang=QUIZ_CODE;
+document.title=T.title;
+document.querySelector('h1').textContent=T.heading;
+$('pic').alt=T.alt;$('yours').textContent=T.yourScore;
+$('retry').textContent=T.retry;$('again').textContent=T.again;
+$('back').textContent=T.back;
+if(location.hash)$('back').href='index.html'+location.hash;
+// връщане назад, за да не се трупат страници в историята на WebView
+$('back').onclick=e=>{if(history.length>1){e.preventDefault();history.back()}};
+function start(list){q=shuffle(list);n=0;score=0;wrong=[];$('end').hidden=true;$('quiz').hidden=false;show()}
+function status(){$('pts').textContent=fill(T.correct,{n:score})}
+function show(){
+  const c=q[n];
+  $('num').textContent=fill(T.question,{n:n+1,total:q.length});status();
+  $('prog').style.width=(n/q.length*100)+'%';
+  $('pic').src='data:image/jpeg;base64,'+c.i;
+  // two wrong answers: at least one look-alike, the other from all genera
+  const first=shuffle(c.s)[0];
+  const second=shuffle(D.map(d=>d.g).concat(c.s,c.s,c.s,c.s,c.s).filter(g=>g!==c.g&&g!==first))[0];
+  $('opts').textContent='';
+  shuffle([c.g,first,second]).forEach(g=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=g;
+    b.onclick=()=>answer(b,g);$('opts').appendChild(b);
+  });
+  $('next').hidden=true;
+}
+function answer(btn,g){
+  const c=q[n];
+  [...$('opts').children].forEach(b=>{b.disabled=true;if(b.textContent===c.g)b.classList.add('ok')});
+  if(g===c.g)score++;else{btn.classList.add('bad');wrong.push(c)}
+  status();$('prog').style.width=((n+1)/q.length*100)+'%';
+  $('next').textContent=n+1<q.length?T.next:T.finish;
+  $('next').hidden=false;$('next').scrollIntoView({block:'nearest'});
+}
+function finish(){
+  $('quiz').hidden=true;$('end').hidden=false;
+  $('score').textContent=score+' / '+q.length;
+  $('pct').textContent=fill(T.percent,{p:Math.round(score/q.length*100)});
+  $('miss').textContent='';
+  wrong.forEach(c=>{const d=document.createElement('div'),i=new Image();i.src='data:image/jpeg;base64,'+c.i;i.alt=c.g;d.append(i,c.g);$('miss').appendChild(d)});
+  $('retry').hidden=!wrong.length;
+  scrollTo(0,0);
+}
+$('next').onclick=()=>{++n<q.length?(show(),scrollTo(0,0)):finish()};
+$('again').onclick=()=>start(D);
+$('retry').onclick=()=>start(wrong);
+start(D);
+</script>
+</body>
+</html>
