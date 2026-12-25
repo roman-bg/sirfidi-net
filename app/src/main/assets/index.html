@@ -28,7 +28,33 @@ button:disabled{opacity:.4;cursor:not-allowed}input{flex:1;min-width:190px}
 .tile span{display:block;font:italic 650 1rem Georgia,serif;padding:5px 0 2px}
 .tile.active{border:2px solid var(--accent);padding:7px;background:#f0f8f6}
 .note{font-size:.84rem;color:var(--muted);margin:18px 2px}
-@media(max-width:600px){main{margin:14px auto}.viewer{padding:10px}.photo-wrap{min-height:260px;height:52vh}.count{width:100%;margin-left:0}}
+@media(max-width:600px){
+  main{margin:14px auto}
+  .viewer{padding:10px}
+  .photo-wrap{min-height:260px;height:52vh}
+  .toolbar{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:9px;
+    align-items:stretch;
+  }
+  .toolbar input{grid-column:1 / -1;width:100%;min-width:0;min-height:46px}
+  .toolbar select{width:100%;min-width:0;min-height:46px}
+  #quiz-link{
+    width:100%;
+    min-height:46px;
+    padding:9px 10px;
+    white-space:normal;
+    line-height:1.2;
+    font-size:.95rem;
+  }
+  .count{
+    grid-column:1 / -1;
+    width:100%;
+    margin:0;
+    text-align:center;
+  }
+}
 
 .modal{position:fixed;inset:0;background:#17212b99;display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal[hidden]{display:none}
@@ -39,7 +65,28 @@ button:disabled{opacity:.4;cursor:not-allowed}input{flex:1;min-width:190px}
 #modal-body p{margin:0 0 10px}
 .genus{cursor:pointer}
 .genus:hover{text-decoration:underline}
-#quiz-link{padding:10px 16px;border-radius:10px;background:var(--accent);color:#fff;font-weight:650;text-decoration:none}
+#quiz-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:44px;
+  padding:10px 18px;
+  border:1px solid var(--accent);
+  border-radius:10px;
+  background:var(--accent);
+  color:#fff;
+  font-weight:700;
+  text-align:center;
+  text-decoration:none;
+  white-space:nowrap;
+  box-shadow:0 2px 6px #176b6126;
+  transition:background .15s,transform .15s,box-shadow .15s;
+}
+#quiz-link::before{content:"✎";font-size:1.05em}
+#quiz-link:hover{background:#12574f;box-shadow:0 4px 12px #176b6133}
+#quiz-link:active{transform:translateY(1px)}
+#quiz-link:focus-visible{outline:3px solid #176b6144;outline-offset:3px}
 
 </style>
 </head>
