@@ -77,11 +77,56 @@ const QUIZ_CODE = [location.hash.slice(1), ...(navigator.languages || [navigator
   .find(l => QUIZ_SUPPORTED.includes(l)) || 'en';
 document.write('<script src="lang/quiz_' + QUIZ_CODE + '.js"><\/script>');
 </script>
-<script src="quiz-data.js"></script>
+<script src="data.js"></script>
 <script>
-const D=window.QUIZ_DATA;
 const $=id=>document.getElementById(id);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const COUNT=20; // брой въпроси в един тест
+// Подобни родове за грешните отговори (род:подобен подобен подобен)
+const SIMILAR=Object.fromEntries((
+  'Anasimyia:Helophilus Mesembrius Syritta|Baccha:Spazigaster Doros Syritta|Blera:Caliprobola Merodon Pocota|Caliprobola:Ferdinandea Blera Callicera|' +
+  'Callicera:Ferdinandea Caliprobola Microdon|Didea:Syrphus Scaeva Episyrphus|Doros:Temnostoma Spilomyia Baccha|Episyrphus:Syrphus Scaeva Didea|' +
+  'Eristalinus:Eristalis Merodon Myathropa|Eristalis:Eristalinus Myathropa Merodon|Ferdinandea:Caliprobola Callicera Eristalinus|Helophilus:Mesembrius Anasimyia Myathropa|' +
+  'Katara:Merodon Eristalinus Microdon|Merodon:Eristalis Eristalinus Katara|Mesembrius:Helophilus Anasimyia Myathropa|Microdon:Katara Callicera Pocota|' +
+  'Milesia:Spilomyia Temnostoma Volucella|Myathropa:Eristalis Helophilus Mesembrius|Pocota:Volucella Merodon Blera|Psarus:Blera Spazigaster Rhingia|' +
+  'Rhingia:Eristalis Psarus Blera|Scaeva:Syrphus Didea Episyrphus|Spazigaster:Baccha Psarus Syritta|Spilomyia:Temnostoma Milesia Doros|' +
+  'Syritta:Anasimyia Spazigaster Baccha|Syrphus:Didea Scaeva Episyrphus|Temnostoma:Spilomyia Doros Milesia|Volucella:Pocota Milesia Merodon|' +
+  'Brachyopa:Hammerschmidtia Rhingia Myolepta|Brachypalpoides:Xylota Chalcosyrphus Brachypalpus|Brachypalpus:Chalcosyrphus Criorhina Brachypalpoides|Ceriana:Sphiximorpha Primocerioides Temnostoma|' +
+  'Chalcosyrphus:Xylota Brachypalpus Brachypalpoides|Cheilosia:Chrysogaster Melanogaster Pipiza|Chrysogaster:Melanogaster Orthonevra Lejogaster|Chrysotoxum:Primocerioides Temnostoma Doros|' +
+  'Claussenia:Cheilosia Pipiza Heringia|Criorhina:Brachypalpus Mallota Pocota|Dasysyrphus:Parasyrphus Eupeodes Syrphus|Epistrophe:Syrphus Meligramma Megasyrphus|' +
+  'Eriozona:Leucozona Sericomyia Volucella|Eumerus:Merodon Pipiza Paragus|Eupeodes:Lapposyrphus Scaeva Syrphus|Eurimyia:Anasimyia Lejops Helophilus|' +
+  'Hammerschmidtia:Brachyopa Rhingia Myolepta|Parhelophilus:Helophilus Mesembrius Anasimyia|Heringia:Neocnemodon Pipiza Pipizella|Ischiodon:Sphaerophoria Meliscaeva Eupeodes|' +
+  'Lapposyrphus:Eupeodes Scaeva Parasyrphus|Lejogaster:Orthonevra Chrysogaster Melanogaster|Lejops:Eurimyia Anasimyia Helophilus|Lejota:Psilota Cheilosia Myolepta|' +
+  'Leucozona:Eriozona Melangyna Didea|Mallota:Criorhina Eristalis Merodon|Matsumyia:Criorhina Pocota Sericomyia|Megasyrphus:Syrphus Epistrophe Eupeodes|' +
+  'Melangyna:Parasyrphus Meliscaeva Meligramma|Melanogaster:Chrysogaster Orthonevra Cheilosia|Melanostoma:Platycheirus Xanthandrus Pyrophaena|Meligramma:Melangyna Epistrophe Parasyrphus|' +
+  'Meliscaeva:Episyrphus Melangyna Parasyrphus|Myolepta:Pyrophaena Lejota Brachyopa|Neoascia:Sphegina Baccha Spazigaster|Neocnemodon:Heringia Pipizella Pipiza|' +
+  'Orthonevra:Chrysogaster Lejogaster Riponnensia|Palumbia:Eristalis Mallota Volucella|Paragus:Pipizella Triglyphus Eumerus|Parasyrphus:Dasysyrphus Melangyna Syrphus|' +
+  'Pelecocera:Pseudopelecocera Paragus Sphegina|Pipiza:Pipizella Heringia Triglyphus|Pipizella:Pipiza Neocnemodon Triglyphus|Platycheirus:Melanostoma Pyrophaena Xanthandrus|' +
+  'Portevinia:Cheilosia Platycheirus Pipiza|Primocerioides:Ceriana Sphiximorpha Chrysotoxum|Pseudodoros:Baccha Platycheirus Sphegina|Pseudopelecocera:Pelecocera Platycheirus Melanostoma|' +
+  'Psilota:Lejota Cheilosia Pipiza|Pyrophaena:Platycheirus Melanostoma Xanthandrus|Riponnensia:Orthonevra Chrysogaster Lejogaster|Sericomyia:Volucella Eriozona Criorhina|' +
+  'Sphaerophoria:Ischiodon Meliscaeva Melanostoma|Sphegina:Neoascia Baccha Spazigaster|Sphiximorpha:Ceriana Primocerioides Spilomyia|Trichopsomyia:Pipiza Pipizella Triglyphus|' +
+  'Triglyphus:Pipizella Pipiza Trichopsomyia|Tropidia:Syritta Xylota Paragus|Xanthandrus:Melanostoma Platycheirus Pyrophaena|Xylota:Chalcosyrphus Brachypalpoides Syritta').split('|').map(r=>{const [g,s]=r.split(':');return [g,s.split(' ')]}));
+const D=data.map(d=>({g:d.name,img:d.img,s:SIMILAR[d.name]||[]}));
+const pick=()=>shuffle(D).slice(0,COUNT);
+// Снимките в data.js имат име на рода в долния край – изрязваме го
+function crop(c){
+  return c.src||(c.src=new Promise(done=>{
+    const im=new Image();
+    im.onload=()=>{
+      const w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas'),x=cv.getContext('2d');
+      cv.width=w;cv.height=h;x.drawImage(im,0,0);
+      const p=x.getImageData(0,0,w,h).data;
+      const ink=y=>{for(let i=y*w*4,end=i+w*4;i<end;i+=4)if(p[i]*.3+p[i+1]*.59+p[i+2]*.11<200)return true;return false};
+      let top=h;while(top>0&&ink(top-1))top--;
+      // надпис = тънка тъмна ивица, опряна в долния ръб
+      const cut=top<h&&h-top<=8?top-2:h;
+      const out=document.createElement('canvas');out.width=w;out.height=cut;
+      out.getContext('2d').drawImage(cv,0,0);
+      done(out.toDataURL('image/jpeg',.9));
+    };
+    im.src=c.img;
+  }));
+}
 let q,n,score,wrong;
 const T=window.QUIZ_LANG;
 const fill=(s,v)=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]);
@@ -100,8 +145,9 @@ function show(){
   const c=q[n];
   $('num').textContent=fill(T.question,{n:n+1,total:q.length});status();
   $('prog').style.width=(n/q.length*100)+'%';
-  $('pic').src='data:image/jpeg;base64,'+c.i;
-  // two wrong answers: at least one look-alike, the other from all genera
+  $('pic').removeAttribute('src');
+  crop(c).then(src=>{if(q[n]===c)$('pic').src=src});
+  // two wrong answers: at least one look-alike, the other from all genera (look-alikes weighted)
   const first=shuffle(c.s)[0];
   const second=shuffle(D.map(d=>d.g).concat(c.s,c.s,c.s,c.s,c.s).filter(g=>g!==c.g&&g!==first))[0];
   $('opts').textContent='';
@@ -124,14 +170,14 @@ function finish(){
   $('score').textContent=score+' / '+q.length;
   $('pct').textContent=fill(T.percent,{p:Math.round(score/q.length*100)});
   $('miss').textContent='';
-  wrong.forEach(c=>{const d=document.createElement('div'),i=new Image();i.src='data:image/jpeg;base64,'+c.i;i.alt=c.g;d.append(i,c.g);$('miss').appendChild(d)});
+  wrong.forEach(c=>{const d=document.createElement('div'),i=new Image();crop(c).then(src=>i.src=src);i.alt=c.g;d.append(i,c.g);$('miss').appendChild(d)});
   $('retry').hidden=!wrong.length;
   scrollTo(0,0);
 }
 $('next').onclick=()=>{++n<q.length?(show(),scrollTo(0,0)):finish()};
-$('again').onclick=()=>start(D);
+$('again').onclick=()=>start(pick());
 $('retry').onclick=()=>start(wrong);
-start(D);
+start(pick());
 </script>
 </body>
 </html>
