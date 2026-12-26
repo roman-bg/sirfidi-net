@@ -123,6 +123,11 @@ body.locked{overflow:hidden}
 @media(min-width:800px){
   .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
+/* по-малки бутони за предишен / следващ род на телефон */
+@media(max-width:599px),(max-height:500px){
+  .nav{display:flex;justify-content:center;gap:8px;margin-top:8px}
+  .nav button{flex:0 1 150px;min-height:38px;padding:6px 10px;border-radius:11px;font-size:.85rem}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 </style>
