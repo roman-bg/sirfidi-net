@@ -20,7 +20,7 @@ An offline educational Android app covering 88 Syrphidae genera with photos and 
 The interface detects your phone's system language automatically upon first launch, using Bulgarian when active and English otherwise. You can switch between English and Bulgarian anytime inside the app settings.
 
 ## Setup
-1. Download the latest APK (v1.2) from [syrphidae.xyz](https://syrphidae.xyz/) or the [Releases page](https://github.com).
+1. Download the latest APK  from [syrphidae.xyz](https://syrphidae.xyz/) or the [Releases page](https://github.com).
 2. Enable installation from unknown sources on your Android device and run the installer.
 3. For automatic updates, paste `https://github.com` into [Obtainium](https://github.com).
 
