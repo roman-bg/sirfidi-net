@@ -1285,10 +1285,21 @@ const KEY = {
 };
 
 /* ============================================================
-   LANGUAGE + STATE
+   LANGUAGE: auto-detect from system settings, hash, or button
    ============================================================ */
-let lang = (location.hash === '#bg') ? 'bg' : 'en';
-if(lang !== 'bg') lang = 'en';
+const SUPPORTED = ['en', 'bg'];
+const DEFAULT_LANG = 'en';
+
+function detectLang(){
+  const candidates = [
+    location.hash ? location.hash.slice(1) : '',
+    ...(navigator.languages || []),
+    navigator.language || ''
+  ].map(l => String(l).slice(0, 2).toLowerCase());
+  return candidates.find(l => SUPPORTED.includes(l)) || DEFAULT_LANG;
+}
+
+let lang = detectLang();
 let current = 1;
 let chosen = null;
 let path = [];
@@ -1319,7 +1330,10 @@ function setChrome(){
 
 function renderCouplet(n){
   const c = KEY[n];
-  if(!c){ renderResult({taxon:{en:"Unknown couplet "+n, bg:"Неизвестна двоица "+n}, note:{en:"",bg:""}}); return; }
+  if(!c){
+    renderResult({taxon:{en:"Unknown couplet "+n, bg:"Неизвестна двоица "+n}, note:{en:"", bg:""}});
+    return;
+  }
   chosen = null;
   elNum.textContent = t('couplet', n);
   elPts.textContent = path.length ? t('step') + ' ' + (path.length + 1) : '';
@@ -1356,7 +1370,7 @@ function renderCouplet(n){
       if(go && go.taxon){
         path.push(n);
         updatePath();
-        renderResult(go, n);
+        renderResult(go);
       } else {
         elNext.hidden = false;
         elNext.textContent = t('continueTo', go);
@@ -1409,15 +1423,12 @@ function startOver(){
 
 function setLang(newLang){
   lang = newLang;
-  location.hash = (lang === 'bg') ? '#bg' : '';
+  if(lang === 'bg') location.hash = '#bg';
+  else location.hash = '';
   setChrome();
   if(elResult.hidden){
-    // re-render current couplet, preserving path and chosen state is lost by design
-    const wasPath = path.slice();
-    path = wasPath;
     renderCouplet(current);
   } else {
-    // re-render result with new language
     const last = path[path.length - 1];
     const c = KEY[last];
     if(c && chosen && c[chosen] && c[chosen].go && c[chosen].go.taxon){
