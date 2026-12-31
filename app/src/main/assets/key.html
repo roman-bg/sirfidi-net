@@ -20,50 +20,61 @@ a{color:var(--acc)}.path{font-size:.85rem;color:var(--mute);margin:8px 0;padding
 dialog{border:0;border-radius:10px;padding:8px;background:#fff;max-width:96vw}dialog img{display:block;max-width:92vw;max-height:88vh;min-width:min(600px,90vw);object-fit:contain}
 h2{font:700 1.2rem Georgia,serif;margin:12px 0 4px}
 </style></head><body>
-<header><p><a id="home" href="index.html">← Към атласа</a></p><h1>Ключ за определяне на родовете сирфидни мухи</h1>
-<p>Syrphidae и Microdontidae · по Sarthou, Sarthou &amp; Speight (2023), адаптиран за курса EPIC Eastern Region</p>
-<nav><button data-v="key">Определяне</button><button data-v="all">Целият ключ</button><button data-v="gen">Родове</button></nav></header>
+<header><p><a id="home" href="index.html"></a> <button id="lg" hidden></button></p><h1 id="h1"></h1>
+<p id="subt"></p>
+<nav><button data-v="key"></button><button data-v="all"></button><button data-v="gen"></button></nav></header>
 <main id="m"></main>
-<main class="mute">Ключ и фигури: <a href="https://doi.org/10.5281/zenodo.8248935">DOI 10.5281/zenodo.8248935</a>, лиценз CC BY-NC-SA 4.0. Една снимка показва един вид и не изчерпва разнообразието в рода.</main>
+<main class="mute" id="foot"></main>
 <dialog id="z" onclick="this.close()"><img alt=""></dialog>
-<script src="data.js"></script>
-<script src="lang/bg.js"></script>
-<script src="lang/key_bg.js"></script>
 <script>
-const D=window.KEY;
-D.imgs=Object.fromEntries(data.map(d=>[d.name,d.img]));
+const CODE=[location.hash.slice(1),...(navigator.languages||[navigator.language])].map(l=>String(l).slice(0,2).toLowerCase()).find(l=>['en','bg'].includes(l))||'en';
+document.write('<script src="data.js"><\/script><script src="lang/'+CODE+'.js"><\/script><script src="lang/key_figs.js"><\/script><script src="lang/key_'+CODE+'.js"><\/script>');
+</script>
+<script>
+const UI={"bg": {"title": "Ключ за определяне на родовете сирфидни мухи", "subtitle": "Syrphidae и Microdontidae · по Sarthou, Sarthou & Speight (2023), адаптиран за курса EPIC Eastern Region", "home": "← Към атласа", "tabKey": "Определяне", "tabAll": "Целият ключ", "tabGen": "Родове", "footer": "Ключ и фигури: {doi}, лиценз CC BY-NC-SA 4.0. Една снимка показва един вид и не изчерпва разнообразието в рода.", "fig": "Фиг.", "back": "← Назад", "reset": "Отначало", "skip": "Направо към Syrphidae (дв. 1)", "families": "Семейства", "familyKey": "Ключ към семействата", "cp": "дв.", "couplet": "двойка", "result": "Резултат", "noPhoto": "Няма снимка за този род.", "noPhotoShort": "без снимка", "pick": "Избирам", "note92": "В оригинала втората алтернатива липсва. Ако тази не пасва, върнете се назад или продължете с дв. 93.", "go93": "Към дв. 93", "extra": "Забележка: в този текст никоя двойка не води към дв. {n}, която разграничава {g} от {o}. Проверете и нея.", "check": "Провери дв. {n}", "jumpPh": "Двойка №", "searchPh": "Търсене на род…", "allGenera": "← Всички родове", "inKey": "В ключа", "noCouplet": "Този род няма собствена двойка в ключа на Sarthou et al. (2023) и не може да се определи чрез него.", "extraCheck": "допълнителна проверка", "cont": "продължение"}, "en": {"title": "Identification key to hoverfly genera", "subtitle": "Syrphidae and Microdontidae · after Sarthou, Sarthou & Speight (2023), adapted for the EPIC Eastern Region course", "home": "← Back to the atlas", "tabKey": "Identify", "tabAll": "Full key", "tabGen": "Genera", "footer": "Key and figures: {doi}, licence CC BY-NC-SA 4.0. English text translated back from the Bulgarian adaptation; it is not the authors’ original wording. A photo shows one species and does not cover the variation within a genus.", "fig": "Fig.", "back": "← Back", "reset": "Start over", "skip": "Skip to Syrphidae (couplet 1)", "families": "Families", "familyKey": "Key to families", "cp": "couplet", "couplet": "couplet", "result": "Result", "noPhoto": "No photo for this genus.", "noPhotoShort": "no photo", "pick": "Choose", "note92": "The second alternative is missing in the source. If this one does not fit, go back or continue with couplet 93.", "go93": "Go to couplet 93", "extra": "Note: in this text no couplet leads to couplet {n}, which separates {g} from {o}. Check it too.", "check": "Check couplet {n}", "jumpPh": "Couplet no.", "searchPh": "Search genus…", "allGenera": "← All genera", "inKey": "In the key", "noCouplet": "This genus has no couplet of its own in the key of Sarthou et al. (2023) and cannot be identified with it.", "extraCheck": "additional check", "cont": "continued"}};
+let L=CODE,U=UI[L],K;
+const D={imgs:Object.fromEntries(data.map(d=>[d.name,d.img])),figs:KEY_FIGS};
 const INFO=(typeof LANG!=='undefined'&&LANG.info)||{};
 const info=g=>INFO[g]?INFO[g].split('\n').map(l=>`<p>${esc(l)}</p>`).join(''):'';
+function setLang(l){
+ L=l;U=UI[l];K=KEYS[l].keys;D.genera=KEYS[l].genera;document.documentElement.lang=l;document.title=U.title;
+ const $=i=>document.getElementById(i);
+ $('h1').textContent=U.title;$('subt').textContent=U.subtitle;$('home').textContent=U.home;
+ ['key','all','gen'].forEach((v,i)=>document.querySelector(`[data-v=${v}]`).textContent=[U.tabKey,U.tabAll,U.tabGen][i]);
+ $('foot').innerHTML=U.footer.replace('{doi}','<a href="https://doi.org/10.5281/zenodo.8248935">DOI 10.5281/zenodo.8248935</a>');
+ $('lg').textContent=l==='bg'?'English':'Български';
+}
+setLang(CODE);
 if(location.hash)document.getElementById('home').href='index.html'+location.hash;
-const m=document.getElementById('m'),K=D.keys;
+const m=document.getElementById('m');
 let path=[],at={k:'A',n:1},genus=null,view='key';
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const figIds=t=>{const r=new Set();for(const x of t.matchAll(/Фиг\.\s*([^)]*)/g))for(const y of x[1].matchAll(/(?<![A-Za-z0-9])(\d+[A-E]?|A)(?![A-Za-z0-9])/g)){let i=y[1];if(i==='1A'||i==='1B')i='1';if(D.figs[i])r.add(i)}return[...r]};
-const figs=t=>`<div class="figs">${figIds(t).map(i=>`<figure><img src="${D.figs[i].s}" alt="Фиг. ${i}"><figcaption>Фиг. ${i}. ${D.figs[i].c}</figcaption></figure>`).join('')}</div>`;
-const name=c=>(c.sec==='А'?'Семейства, ':'')+'дв. '+c.n;
-const sec=c=>({'А':'Ключ към семействата','Б':'Syrphinae','В':'Eristalinae','Г':'Milesiinae'})[c.sec];
-const extra=g=>{const x={Cheilosia:[116,'Katara'],Pipiza:[122,'Cryptopipiza']}[g];return x?`<p class="mute">Забележка: в този текст никоя двойка не води към дв. ${x[0]}, която разграничава ${g} от <i>${x[1]}</i>. Проверете и нея.</p><button data-jump="${x[0]}">Провери дв. ${x[0]}</button>`:''};
+const figIds=t=>{const r=new Set();for(const x of t.matchAll(/(?:Фиг|Fig)\.\s*([^)]*)/g))for(const y of x[1].matchAll(/(?<![A-Za-z0-9])(\d+[A-E]?|A)(?![A-Za-z0-9])/g)){let i=y[1];if(i==='1A'||i==='1B')i='1';if(D.figs[i])r.add(i)}return[...r]};
+const figs=t=>`<div class="figs">${figIds(t).map(i=>`<figure><img src="${D.figs[i].s}" alt="${U.fig} ${i}"><figcaption>${U.fig} ${i}. ${D.figs[i][L]}</figcaption></figure>`).join('')}</div>`;
+const name=c=>(c.sec==='А'?U.families+', ':'')+U.cp+' '+c.n;
+const sec=c=>({'А':U.familyKey,'Б':'Syrphinae','В':'Eristalinae','Г':'Milesiinae'})[c.sec];
+const extra=g=>{const x={Cheilosia:[116,'Katara'],Pipiza:[122,'Cryptopipiza']}[g];return x?`<p class="mute">${U.extra.replace('{n}',x[0]).replace('{g}',g).replace('{o}',x[1])}</p><button data-jump="${x[0]}">${U.check.replace('{n}',x[0])}</button>`:''};
 function draw(){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
  let h='';
  if(view==='key'){
-  h=`<nav><button data-a="back" ${path.length?'':'disabled'}>← Назад</button><button data-a="reset">Отначало</button><button data-a="s">Направо към Syrphidae (дв. 1)</button></nav>`;
+  h=`<nav><button data-a="back" ${path.length?'':'disabled'}>${U.back}</button><button data-a="reset">${U.reset}</button><button data-a="s">${U.skip}</button></nav>`;
   if(path.length)h+='<ol class="path">'+path.map((p,i)=>`<li><a data-back="${i}">${p.title}</a>: ${esc(p.t.slice(0,90))}…</li>`).join('')+'</ol>';
-  if(genus){const g=genus.g;h+=`<div class="card"><p class="mute">Резултат</p><h2>${genus.label}</h2>${D.imgs[g]?`<img class="big" src="${D.imgs[g]}" alt="${g}">`:'<p class="mute">Във атласа няма снимка за този род.</p>'}${info(g)}${extra(g)}</div>`}
-  else{const c=K[at.k][at.n-1];h+=`<h2>${sec(c)} · двойка ${c.n}</h2>`+c.alts.map((a,i)=>`<div class="card">${esc(a.t)}${figs(a.t)}<button class="go" data-pick="${i}">Избирам → ${a.label} ${a.extra||''}</button></div>`).join('');
-   if(c.n===92&&at.k==='M')h+='<p class="mute">В оригинала втората алтернатива липсва. Ако тази не пасва, върнете се назад или продължете с дв. 93.</p><button data-jump="93">Към дв. 93</button>'}
+  if(genus){const g=genus.g;h+=`<div class="card"><p class="mute">${U.result}</p><h2>${genus.label}</h2>${D.imgs[g]?`<img class="big" src="${D.imgs[g]}" alt="${g}">`:`<p class="mute">${U.noPhoto}</p>`}${info(g)}${extra(g)}</div>`}
+  else{const c=K[at.k][at.n-1];h+=`<h2>${sec(c)} · ${U.couplet} ${c.n}</h2>`+c.alts.map((a,i)=>`<div class="card">${esc(a.t)}${figs(a.t)}<button class="go" data-pick="${i}">${U.pick} → ${a.label} ${a.extra||''}</button></div>`).join('');
+   if(c.n===92&&at.k==='M')h+=`<p class="mute">${U.note92}</p><button data-jump="93">${U.go93}</button>`}
  }else if(view==='all'){
-  h='<p><input id="j" type="number" min="1" max="122" placeholder="Двойка №"></p>';
+  h=`<p><input id="j" type="number" min="1" max="122" placeholder="${U.jumpPh}"></p>`;
   let last='';for(const k of['A','M'])for(const c of K[k]){if(c.sec!==last){last=c.sec;h+=`<h2>${sec(c)}</h2>`}
    h+=`<div class="card" id="${k}${c.n}"><b>${c.n}.</b> `+c.alts.map(a=>`<p>— ${esc(a.t)} <a href="#" ${a.g?`data-g="${a.g}"`:`data-open="${k}:${a.n}"`}>→ ${a.label} ${a.extra||''}</a></p>`).join('')+figs(c.alts.map(a=>a.t).join(' '))+'</div>'}
  }else{
-  h='<p><input id="q" placeholder="Търсене на род…" autocomplete="off"></p><div class="grid">'+D.genera.map(g=>`<button data-g="${g}">${D.imgs[g]?`<img loading="lazy" src="${D.imgs[g]}" alt="">`:'<div class="mute">без снимка</div>'}<i>${g}</i></button>`).join('')+'</div>';
+  h='<p><input id="q" placeholder="'+U.searchPh+'" autocomplete="off"></p><div class="grid">'+D.genera.map(g=>`<button data-g="${g}">${D.imgs[g]?`<img loading="lazy" src="${D.imgs[g]}" alt="">`:`<div class="mute">${U.noPhotoShort}</div>`}<i>${g}</i></button>`).join('')+'</div>';
  }
  m.innerHTML=h;
 }
 function showGenus(g){
  const where=[];for(const k of['A','M'])for(const c of K[k])if(c.alts.some(a=>a.g===g))where.push([k,c.n]);
- m.innerHTML=`<button data-a="gl">← Всички родове</button><div class="card"><h2><i>${g}</i></h2>${D.imgs[g]?`<img class="big" src="${D.imgs[g]}" alt="${g}">`:'<p class="mute">Няма снимка в атласа.</p>'}${info(g)}<p>${where.length?'В ключа: '+where.map(([k,n])=>`<a href="#" data-open="${k}:${n}">${k==='A'?'семейства, ':''}дв. ${n}</a>`).join(', '):'Този род няма собствена двойка в ключа на Sarthou et al. (2023) и не може да се определи чрез него.'}</p></div>`;scrollTo(0,0)}
+ m.innerHTML=`<button data-a="gl">${U.allGenera}</button><div class="card"><h2><i>${g}</i></h2>${D.imgs[g]?`<img class="big" src="${D.imgs[g]}" alt="${g}">`:`<p class="mute">${U.noPhoto}</p>`}${info(g)}<p>${where.length?U.inKey+': '+where.map(([k,n])=>`<a href="#" data-open="${k}:${n}">${k==='A'?U.families+', ':''}${U.cp} ${n}</a>`).join(', '):U.noCouplet}</p></div>`;scrollTo(0,0)}
 document.addEventListener('click',e=>{
  if(e.target.matches('figure img,.big')){const z=document.getElementById('z');z.firstChild.src=e.target.src;z.showModal();return}
  const b=e.target.closest('[data-v],[data-a],[data-pick],[data-back],[data-g],[data-open],[data-jump]');if(!b)return;e.preventDefault();const s=b.dataset;
@@ -72,11 +83,17 @@ document.addEventListener('click',e=>{
  else if(s.a==='gl'){view='gen';draw()}
  else if(s.a){if(s.a==='back')rewind(path.length-1);else{path=[];genus=null;at={k:s.a==='s'?'M':'A',n:1}}draw()}
  else if(s.back){rewind(+s.back);draw()}
- else if(s.pick){const c=K[at.k][at.n-1],a=c.alts[s.pick];path.push({at,title:name(c),t:a.t});if(a.g)genus=a;else at={k:a.go,n:a.n};draw();scrollTo(0,0)}
- else if(s.jump){path.push({at,title:genus?genus.g:'дв. 92',t:genus?'допълнителна проверка':'продължение',genus});genus=null;at={k:'M',n:+s.jump};draw()}
+ else if(s.pick){const c=K[at.k][at.n-1],a=c.alts[s.pick];path.push({at,title:name(c),t:a.t,i:+s.pick});if(a.g)genus=a;else at={k:a.go,n:a.n};draw();scrollTo(0,0)}
+ else if(s.jump){path.push({at,title:genus?genus.g:U.cp+' 92',t:genus?U.extraCheck:U.cont,genus});genus=null;at={k:'M',n:+s.jump};draw()}
  else if(s.g)showGenus(s.g);
  else if(s.open){const[k,n]=s.open.split(':');view='key';path=[];genus=null;at={k,n:+n};draw();scrollTo(0,0)}
 });
+document.getElementById('lg').onclick=()=>{
+ setLang(L==='bg'?'en':'bg');
+ const alt=(p,i)=>K[p.k][p.n-1].alts[i];
+ path.forEach(p=>{p.title=p.genus?p.genus.g:name(K[p.at.k][p.at.n-1]);if(p.i!==undefined)p.t=alt(p.at,p.i).t;else p.t=U.cont});
+ if(genus){const p=path[path.length-1];genus=alt(p.at,p.i)}
+ draw()};
 document.addEventListener('input',e=>{
  if(e.target.id==='q'){const q=e.target.value.toLowerCase();document.querySelectorAll('.grid button').forEach(b=>b.hidden=!b.dataset.g.toLowerCase().includes(q))}
  if(e.target.id==='j'){const x=document.getElementById('M'+e.target.value);if(x)x.scrollIntoView()}
