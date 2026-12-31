@@ -47,7 +47,7 @@ main{width:min(100%,900px);margin:0 auto;padding:14px 14px calc(28px + env(safe-
   color:var(--ink);font-size:16px;
 }
 #search{grid-column:1/-1}
-#quiz-link{
+#quiz-link,#key-link{
   grid-column:1/-1;display:flex;align-items:center;justify-content:center;
   min-height:48px;padding:10px 14px;border-radius:14px;
   background:var(--accent);color:#fff;text-decoration:none;font-weight:750;
@@ -114,7 +114,8 @@ body.locked{overflow:hidden}
   main{padding:20px 20px calc(30px + env(safe-area-inset-bottom))}
   .toolbar{grid-template-columns:minmax(0,2fr) minmax(130px,1fr) auto}
   #search{grid-column:auto}
-  #quiz-link{grid-column:auto;padding-inline:20px}
+  #quiz-link,#key-link{grid-column:auto;padding-inline:20px}
+  .toolbar:has(#key-link:not([hidden])) #search{grid-column:1/-1}
   .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   .tile span{font-size:.85rem}
   .modal{align-items:center;padding:18px}
@@ -139,6 +140,7 @@ body.locked{overflow:hidden}
 <input id="search" type="search" placeholder="" aria-label="">
 <select id="jump" aria-label=""></select>
 <a id="quiz-link" href="quiz.html"></a>
+<a id="key-link" href="key.html" ></a>
 </div>
 <section class="viewer" aria-live="polite">
 <div class="photo-wrap"><img id="hero" alt=""></div>
@@ -302,5 +304,8 @@ document.write('<script src="lang/quiz_' + QUIZ_CODE + '.js"><\/script>');
 <script>
 document.getElementById('quiz-link').textContent = window.QUIZ_LANG.open;
 if(location.hash) document.getElementById('quiz-link').href = 'quiz.html' + location.hash;
+const keyLink = document.getElementById('key-link');
+keyLink.textContent = QUIZ_CODE === 'bg' ? 'Определителен ключ' : 'Identification key';
+if(location.hash) keyLink.href = 'key.html' + location.hash;
 </script>
 </body></html>
