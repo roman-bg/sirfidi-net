@@ -1,0 +1,64 @@
+name: Build English Atlas iOS (Unsigned IPA)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Copy HTML atlas assets to web dir
+        run: |
+          mkdir -p ios-wrapper/www
+          rsync -a app/src/main/assets/ ios-wrapper/www/
+          test -f ios-wrapper/www/index.html || (echo "index.html липсва в app/src/main/assets" && exit 1)
+
+      - name: Initialize Capacitor iOS project
+        working-directory: ios-wrapper
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npx cap init "Atlas of Hoverflies" "com.syrphidae.atlas" --web-dir www --non-interactive
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Build Unsigned iOS Archive
+        working-directory: ios-wrapper
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/App.xcarchive \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA
+        working-directory: ios-wrapper
+        run: |
+          mkdir -p Payload
+          cp -R build/App.xcarchive/Products/Applications/App.app Payload/
+          zip -r ../atlas-of-hoverflies-ios.ipa Payload
+
+      - name: Upload Unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-of-hoverflies-ios-ipa
+          path: atlas-of-hoverflies-ios.ipa
+          if-no-files-found: error
