@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title></title>
+<meta name="theme-color" content="#286344">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Hoverflies">
-<link rel="apple-touch-icon" href="./icon.png">
-<link rel="manifest" href="./manifest.json">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title></title>
 <style>
-
 :root{
   color-scheme:light;
   --bg:#f4f6f3;--surface:#fff;--surface-2:#edf2ed;
@@ -129,13 +128,11 @@ body.locked{overflow:hidden}
 @media(min-width:800px){
   .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
-/* по-малки бутони за предишен / следващ род на телефон */
 @media(max-width:599px),(max-height:500px){
   .nav{display:flex;justify-content:center;gap:8px;margin-top:8px}
   .nav button{flex:0 1 150px;min-height:38px;padding:6px 10px;border-radius:11px;font-size:.85rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-
 </style>
 </head>
 <body>
@@ -145,7 +142,7 @@ body.locked{overflow:hidden}
 <input id="search" type="search" placeholder="" aria-label="">
 <select id="jump" aria-label=""></select>
 <a id="quiz-link" href="quiz.html"></a>
-<a id="key-link" href="key.html" ></a>
+<a id="key-link" href="key.html"></a>
 </div>
 <section class="viewer" aria-live="polite">
 <div class="photo-wrap"><img id="hero" alt=""></div>
@@ -168,10 +165,8 @@ body.locked{overflow:hidden}
     <div id="modal-body"></div>
   </div>
 </div>
-
 </main>
 <script>
-// Езици: за нов език добавете lang/xx.js и кода му тук
 const SUPPORTED = ['en', 'bg'];
 const LANG_CODE = [location.hash.slice(1), ...(navigator.languages || [navigator.language])]
   .map(l => String(l).slice(0, 2).toLowerCase())
@@ -179,13 +174,14 @@ const LANG_CODE = [location.hash.slice(1), ...(navigator.languages || [navigator
 document.documentElement.lang = LANG_CODE;
 document.write('<script src="lang/' + LANG_CODE + '.js"><\/script>');
 </script>
-<script src="./data.js"></script>
+<script src="data.js"></script>
 <script>
 const T = LANG.ui;
 document.title = T.title;
 document.querySelector('header h1').textContent = T.title;
 document.querySelector('header p').textContent = T.subtitle;
-const $= s => document.querySelector(s);$('#search').placeholder = T.searchPh;
+const $ = s => document.querySelector(s);
+$('#search').placeholder = T.searchPh;
 $('#search').setAttribute('aria-label', T.searchAria);
 $('#jump').setAttribute('aria-label', T.jumpAria);
 $('#prev').textContent = T.prev;
@@ -212,4 +208,104 @@ function makeGrid(){
   const opt=document.createElement('option');opt.value=i;opt.textContent=d.name;jump.append(opt);
   const b=document.createElement('button');b.className='tile';b.dataset.index=i;
   const im=document.createElement('img');im.loading='lazy';im.src=d.img;im.alt='';
-  const label=document.createElement('span
+  const label=document.createElement('span');label.textContent=d.name;
+  b.append(im,label);b.addEventListener('click',()=>{current=i;render();});
+  grid.append(b);
+ });
+}
+prev.onclick=()=>{if(current>0){current--;render()}};
+next.onclick=()=>{if(current<data.length-1){current++;render()}};
+jump.onchange=()=>{current=Number(jump.value);render()};
+search.oninput=()=>{
+ const q=search.value.trim().toLocaleLowerCase(LANG_CODE);
+ document.querySelectorAll('.tile').forEach(el=>{
+  const name=data[Number(el.dataset.index)].name.toLocaleLowerCase(LANG_CODE);
+  el.hidden=!name.includes(q);
+ });
+};
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select'))return;
+ if(e.key==='ArrowRight'&&current<data.length-1){current++;render()}
+ if(e.key==='ArrowLeft'&&current>0){current--;render()}
+});
+makeGrid();render();
+
+const INFO = LANG.info;
+data.forEach(d => { d.info = INFO[d.name] || null; });
+
+const modal = document.getElementById('modal');
+const mTitle = document.getElementById('modal-title');
+const mBody  = document.getElementById('modal-body');
+
+function openInfo(idx){
+  const it = data[idx];
+  if(!it) return;
+  mTitle.textContent = it.name;
+  mBody.replaceChildren();
+  (it.info || T.noInfo).split('\n').forEach(line => {
+    const p = document.createElement('p');
+    const m = line.match(new RegExp('^(' + T.headings.join('|') + '): (.*)$'));
+    if(m){ const b = document.createElement('strong'); b.textContent = m[1] + ': '; p.append(b, m[2]); }
+    else p.textContent = line;
+    mBody.append(p);
+  });
+  modal.hidden = false;
+}
+document.getElementById('modal-close').onclick = () => modal.hidden = true;
+modal.addEventListener('click', e => { if(e.target === modal) modal.hidden = true; });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') modal.hidden = true; });
+
+document.getElementById('genus').addEventListener('click', () => {
+  const name = document.getElementById('genus').textContent.trim();
+  const idx = data.findIndex(d => d.name === name);
+  if(idx >= 0) openInfo(idx);
+});
+
+document.getElementById('grid').addEventListener('click', e => {
+  const tile = e.target.closest('.tile');
+  if(!tile) return;
+  const name = tile.querySelector('span')?.textContent.trim();
+  const idx = data.findIndex(d => d.name === name);
+  if(idx >= 0) openInfo(idx);
+});
+
+search.addEventListener('input', () => document.body.classList.toggle('searching', !!search.value.trim()));
+search.addEventListener('keydown', e => { if(e.key === 'Enter') search.blur(); });
+document.getElementById('genus').addEventListener('keydown', e => {
+  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.target.click(); }
+});
+new MutationObserver(() => {
+  document.body.classList.toggle('locked', !modal.hidden);
+  if(!modal.hidden) document.querySelector('.modal-box').scrollTop = 0;
+}).observe(modal, {attributes:true, attributeFilter:['hidden']});
+let sx = null, sy = null;
+const wrap = document.querySelector('.photo-wrap');
+wrap.addEventListener('touchstart', e => { sx = e.touches.length === 1 ? e.touches[0].clientX : null; sy = e.touches.length === 1 ? e.touches[0].clientY : null; }, {passive:true});
+wrap.addEventListener('touchend', e => {
+  if(sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  sx = null;
+  if(Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) (dx < 0 ? next : prev).click();
+}, {passive:true});
+</script>
+<script>
+const QUIZ_SUPPORTED = ['en', 'bg'];
+const QUIZ_CODE = [location.hash.slice(1), ...(navigator.languages || [navigator.language])]
+  .map(l => String(l).slice(0, 2).toLowerCase())
+  .find(l => QUIZ_SUPPORTED.includes(l)) || 'en';
+document.write('<script src="lang/quiz_' + QUIZ_CODE + '.js"><\/script>');
+</script>
+<script>
+document.getElementById('quiz-link').textContent = window.QUIZ_LANG.open;
+if(location.hash) document.getElementById('quiz-link').href = 'quiz.html' + location.hash;
+const keyLink = document.getElementById('key-link');
+keyLink.textContent = QUIZ_CODE === 'bg' ? 'Определителен ключ' : 'Identification key';
+if(location.hash) keyLink.href = 'key.html' + location.hash;
+
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body></html>
