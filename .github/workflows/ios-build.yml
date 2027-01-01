@@ -31,9 +31,10 @@ jobs:
         working-directory: ios-wrapper
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
           npx cap init "Atlas of Hoverflies" "com.syrphidae.atlas" --web-dir www
-          npx cap add ios
+          npx cap add ios || true
+          sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '15.0'/g" ios/App/Podfile
           npx cap sync ios
 
       - name: Build Unsigned iOS Archive
