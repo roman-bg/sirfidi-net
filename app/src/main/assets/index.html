@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title></title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hoverflies">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="manifest" href="./manifest.json">
+<style>
+
+:root{
+  color-scheme:light;
+  --bg:#f4f6f3;--surface:#fff;--surface-2:#edf2ed;
+  --ink:#18251d;--muted:#66736a;--line:#dce4dc;
+  --accent:#286344;--accent-strong:#1d5036;--accent-soft:#e4f0e8;
+  --warning:#e4bd4e;--radius:18px;--shadow:0 8px 28px rgba(24,37,29,.07);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,select{font:inherit;color:inherit}
+button{
+  cursor:pointer;touch-action:manipulation;min-height:48px;
+  border:1px solid var(--line);border-radius:14px;padding:10px 14px;
+  background:var(--surface);font-weight:650;
+  transition:background .16s,border-color .16s,transform .12s;
+}
+button:active:enabled{transform:scale(.985)}
+:focus-visible{outline:3px solid var(--warning);outline-offset:3px}
+header{
+  padding:calc(17px + env(safe-area-inset-top)) 16px 15px;
+  background:var(--surface);border-bottom:1px solid var(--line);
+}
+header h1{margin:0;font-size:clamp(1.25rem,5vw,1.65rem);line-height:1.2;font-weight:800;letter-spacing:-.035em}
+header p{margin:5px 0 0;color:var(--muted);font-size:.9rem}
+main{width:min(100%,900px);margin:0 auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+.toolbar{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;
+  margin-bottom:14px;align-items:stretch;
+}
+#search,#jump{
+  min-width:0;width:100%;min-height:50px;padding:10px 13px;
+  border:1px solid var(--line);border-radius:14px;background:var(--surface);
+  color:var(--ink);font-size:16px;
+}
+#search{grid-column:1/-1}
+#quiz-link,#key-link{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:center;
+  min-height:48px;padding:10px 14px;border-radius:14px;
+  background:var(--accent);color:#fff;text-decoration:none;font-weight:750;
+}
+.viewer{
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  padding:10px;box-shadow:var(--shadow);
+}
+.photo-wrap{
+  height:min(48vh,560px);min-height:230px;display:flex;align-items:center;
+  justify-content:center;background:#f8faf8;border-radius:16px;overflow:hidden;
+  touch-action:pan-y;
+}
+.photo-wrap img{display:block;width:100%;height:100%;object-fit:contain}
+.genus{
+  font-size:clamp(1.45rem,6vw,2rem);font-weight:800;line-height:1.2;
+  text-align:center;margin:12px auto 2px;min-height:44px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:fit-content;max-width:100%;cursor:pointer;overflow-wrap:anywhere;
+  letter-spacing:-.025em;
+}
+.genus::after{
+  content:"i";flex:none;font:750 .95rem/25px Georgia,serif;
+  width:25px;height:25px;border-radius:50%;background:var(--accent-soft);
+  color:var(--accent-strong);
+}
+.sub{font-size:.8rem;color:var(--muted);text-align:center;overflow-wrap:anywhere;margin-top:3px}
+.count{display:block;text-align:center;font-size:.82rem;color:var(--muted);font-weight:650;font-variant-numeric:tabular-nums;margin-top:4px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.35;cursor:default}
+h2{font-size:1.05rem;font-weight:800;letter-spacing:-.015em;margin:24px 2px 11px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.tile{
+  min-width:0;padding:6px;display:flex;flex-direction:column;align-items:stretch;
+  justify-content:flex-start;border-radius:15px;background:var(--surface);
+  box-shadow:0 2px 8px rgba(24,37,29,.035);
+}
+.tile img{width:100%;aspect-ratio:1;object-fit:contain;background:#f8faf8;border-radius:10px}
+.tile span{display:block;font-size:.78rem;line-height:1.25;font-weight:700;padding:7px 2px 3px;overflow-wrap:anywhere;text-align:center}
+.tile.active{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
+.note{font-size:.8rem;color:var(--muted);margin:18px 2px}
+body.searching .viewer{display:none}
+body.locked{overflow:hidden}
+.modal{
+  position:fixed;inset:0;background:rgba(13,25,17,.48);display:flex;
+  align-items:flex-end;justify-content:center;z-index:50;padding-top:24px;
+}
+.modal-box{
+  background:var(--surface);width:100%;max-width:640px;max-height:88vh;
+  overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;
+  padding:0 20px calc(24px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;box-shadow:0 -8px 35px rgba(0,0,0,.12);
+}
+#modal-close{
+  position:sticky;top:10px;align-self:flex-end;flex:none;width:44px;height:44px;
+  min-height:44px;padding:0;margin:10px -8px -44px 0;border-radius:50%;
+  z-index:1;background:var(--surface-2);border:0;
+}
+#modal-title{font-size:1.45rem;line-height:1.25;font-weight:800;margin:23px 52px 15px 0;letter-spacing:-.025em}
+#modal-body p{margin:0 0 12px}
+#modal-body strong{color:var(--accent-strong)}
+@media(min-width:600px){
+  main{padding:20px 20px calc(30px + env(safe-area-inset-bottom))}
+  .toolbar{grid-template-columns:minmax(0,2fr) minmax(130px,1fr) auto}
+  #search{grid-column:auto}
+  #quiz-link,#key-link{grid-column:auto;padding-inline:20px}
+  .toolbar:has(#key-link:not([hidden])) #search{grid-column:1/-1}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .tile span{font-size:.85rem}
+  .modal{align-items:center;padding:18px}
+  .modal-box{border-radius:22px}
+}
+@media(min-width:800px){
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+/* по-малки бутони за предишен / следващ род на телефон */
+@media(max-width:599px),(max-height:500px){
+  .nav{display:flex;justify-content:center;gap:8px;margin-top:8px}
+  .nav button{flex:0 1 150px;min-height:38px;padding:6px 10px;border-radius:11px;font-size:.85rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+</head>
+<body>
+<header><h1></h1><p></p></header>
+<main>
+<div class="toolbar">
+<input id="search" type="search" placeholder="" aria-label="">
+<select id="jump" aria-label=""></select>
+<a id="quiz-link" href="quiz.html"></a>
+<a id="key-link" href="key.html" ></a>
+</div>
+<section class="viewer" aria-live="polite">
+<div class="photo-wrap"><img id="hero" alt=""></div>
+<div class="genus" id="genus" role="button" tabindex="0"></div>
+<span class="count" id="count"></span>
+<div class="nav">
+<button id="prev"></button>
+<button class="primary" id="next"></button>
+</div>
+<div class="sub" id="source"></div>
+</section>
+<h2></h2>
+<div class="grid" id="grid"></div>
+<p class="note"></p>
+
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <button id="modal-close" aria-label="">✕</button>
+    <h2 id="modal-title"></h2>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+</main>
+<script>
+// Езици: за нов език добавете lang/xx.js и кода му тук
+const SUPPORTED = ['en', 'bg'];
+const LANG_CODE = [location.hash.slice(1), ...(navigator.languages || [navigator.language])]
+  .map(l => String(l).slice(0, 2).toLowerCase())
+  .find(l => SUPPORTED.includes(l)) || 'en';
+document.documentElement.lang = LANG_CODE;
+document.write('<script src="lang/' + LANG_CODE + '.js"><\/script>');
+</script>
+<script src="./data.js"></script>
+<script>
+const T = LANG.ui;
+document.title = T.title;
+document.querySelector('header h1').textContent = T.title;
+document.querySelector('header p').textContent = T.subtitle;
+const $= s => document.querySelector(s);$('#search').placeholder = T.searchPh;
+$('#search').setAttribute('aria-label', T.searchAria);
+$('#jump').setAttribute('aria-label', T.jumpAria);
+$('#prev').textContent = T.prev;
+$('#next').textContent = T.next;
+$('.grid').previousElementSibling.textContent = T.all;
+$('.note').innerHTML = T.note;
+$('#modal-close').setAttribute('aria-label', T.close);
+let current=0, filtered=data.map((_,i)=>i);
+const hero=document.getElementById('hero'), genus=document.getElementById('genus'),
+source=document.getElementById('source'), count=document.getElementById('count'),
+jump=document.getElementById('jump'), search=document.getElementById('search'),
+grid=document.getElementById('grid'), prev=document.getElementById('prev'), next=document.getElementById('next');
+function render(){
+ const item=data[current]; hero.src=item.img; hero.alt=T.alt+item.name;
+ genus.textContent=item.name; source.textContent=T.source+item.page;
+ count.textContent=(current+1)+' / '+data.length;
+ prev.disabled=current===0; next.disabled=current===data.length-1;
+ jump.value=String(current);
+ document.querySelectorAll('.tile').forEach((el,i)=>el.classList.toggle('active',Number(el.dataset.index)===current));
+}
+function makeGrid(){
+ grid.innerHTML=''; jump.innerHTML='';
+ data.forEach((d,i)=>{
+  const opt=document.createElement('option');opt.value=i;opt.textContent=d.name;jump.append(opt);
+  const b=document.createElement('button');b.className='tile';b.dataset.index=i;
+  const im=document.createElement('img');im.loading='lazy';im.src=d.img;im.alt='';
+  const label=document.createElement('span
